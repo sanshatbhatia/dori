@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ArmPose, GarmentKey, LibraryMode, RailMode, ViewMode, BeltLatkanMode, LatkanBoxOrientation } from '../types';
 import { StudioSettingsBar } from './StudioSettingsBar';
 import { Sparkles, Scissors, Shirt, Ruler } from 'lucide-react';
@@ -65,12 +65,12 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number>(1);
-  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => window.innerWidth <= 440);
   const [showSidePanels, setShowSidePanels] = useState<boolean>(true);
   const [currentTime, setCurrentTime] = useState<string>('9:41');
 
   // Clock in status bar
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateTime = () => {
       const now = new Date();
       const hours = now.getHours();
@@ -83,8 +83,8 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  // Dynamic Resolution Scaling
-  useEffect(() => {
+  // Dynamic Resolution Scaling (measured before the first paint, so the wrong frame never flashes)
+  useLayoutEffect(() => {
     const updateScale = () => {
       if (!containerRef.current) return;
       const { clientWidth, clientHeight } = containerRef.current;
