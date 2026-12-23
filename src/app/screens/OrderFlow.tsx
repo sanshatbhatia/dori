@@ -26,7 +26,9 @@ import { GarmentArt } from '../ui/Silhouette';
 import { Button, Chip, Choice, ConfirmDialog, Field, Input, Note, Screen } from '../ui/kit';
 import { SizeGuideSheet } from './Personalize';
 
-export const ORDER_STEPS = ['Fabric', 'Fabric size', 'Occasion', 'Style', 'Garment', 'Design'];
+export const ORDER_STEPS = ['Fabric', 'Fabric size', 'Occasion', 'Style', 'Garment', 'Design', 'Review design', 'Timing', 'Consultation', 'Send request'];
+/** the whole order counts as one set of steps, from fabric to sending the request */
+export const orderProgress = (step: number) => ({ step, total: ORDER_STEPS.length, label: ORDER_STEPS[step - 1] });
 
 const FabricGlyph: React.FC<{ type: FabricType }> = ({ type }) =>
   type === 'half_stitched' ? <Scissors className="w-6 h-6" /> : type === 'semi_stitched' ? <Layers className="w-6 h-6" /> : <SquareDashed className="w-6 h-6" />;
@@ -103,7 +105,7 @@ export const OrderStepScreen: React.FC<{ step: number }> = ({ step }) => {
 
   const common = {
     onBack: step === 1 ? exit : nav.back,
-    progress: { step, total: ORDER_STEPS.length, label: ORDER_STEPS[step - 1] },
+    progress: orderProgress(step),
   };
 
   // ---- step 1: fabric type ----

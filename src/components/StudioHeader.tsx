@@ -58,10 +58,10 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
         {/* Garment Title & Atelier Details */}
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <h1 className="font-serif text-[19px] font-semibold text-[#000000] leading-tight truncate">
+          <h1 className={`font-serif font-semibold text-[#000000] ${(title || '').length > 14 ? 'text-[15px] leading-[1.05] line-clamp-2' : 'text-[19px] leading-tight truncate'}`}>
             {title || `${garmentConfig.name} Atelier`}
           </h1>
-          <span className="block truncate text-[9.5px] uppercase tracking-[0.16em] text-black/60 font-sans font-medium" title="The preview is not to scale">
+          <span className="block truncate text-[11px] text-black/60 font-sans font-medium" title="The preview is not to scale">
             {subtitle || `Bespoke Customizer · ${size ? `Size ${size}` : 'Size not set'}`}
           </span>
         </div>

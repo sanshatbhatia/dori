@@ -13,6 +13,7 @@ import { describeStudio } from '../data/describe';
 import { api } from '../services';
 import { ApiError, type Slot } from '../services/api';
 import type { Board, OrderRequest } from '../services/types';
+import { orderProgress } from './OrderFlow';
 import { useNav } from '../nav';
 import { draftToDesign, emptyDraft, useDraft } from '../state/orderDraft';
 import { useCustomer, useSession } from '../state/session';
@@ -125,6 +126,7 @@ export const DesignSummaryScreen: React.FC = () => {
     <Screen
       onBack={nav.back}
       title="Your design"
+      progress={orderProgress(7)}
       subtitle="Check everything, then add any final instructions."
       footer={
         <Button block id="summary-continue" onClick={() => nav.go({ name: 'next-action' })}>
@@ -191,7 +193,7 @@ export const NextActionScreen: React.FC = () => {
   };
 
   return (
-    <Screen onBack={nav.back} title="What would you like to do next?">
+    <Screen onBack={nav.back} title="What would you like to do next?" progress={orderProgress(7)}>
       <div className="pt-4">
         <Choice
           id="next-consult"
@@ -243,6 +245,7 @@ export const UrgencyScreen: React.FC = () => {
     <Screen
       onBack={nav.back}
       title="How soon do you need it?"
+      progress={orderProgress(8)}
       footer={
         <Button block id="urgency-continue" disabled={!draft.urgencyId || !!dateError} onClick={() => nav.go({ name: 'consultation' })}>
           Continue
@@ -337,6 +340,7 @@ export const ConsultationScreen: React.FC = () => {
     <Screen
       onBack={nav.back}
       title="Book your consultation"
+      progress={orderProgress(9)}
       subtitle={`${CONSULTATION.durationMin}-minute session with a Dori stylist.`}
       footer={
         <Button block id="consult-continue" disabled={!draft.slotStart} onClick={() => nav.go({ name: 'review' })}>
@@ -433,6 +437,7 @@ export const ReviewScreen: React.FC = () => {
     <Screen
       onBack={nav.back}
       title="Review your request"
+      progress={orderProgress(10)}
       footer={
         <>
           {missing.length > 0 && <p className="text-[12.5px] text-black/60 mb-2">Still needed: {missing.join(', ')}.</p>}

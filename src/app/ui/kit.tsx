@@ -29,7 +29,7 @@ export const Screen: React.FC<{
   <div id={id} className="flex-1 min-h-0 flex flex-col bg-white text-black font-sans">
     {(title || onBack || right) && (
       <header className="flex-none px-4 pt-2 pb-2">
-        <div className="h-11 flex items-center gap-2">
+        <div className="min-h-11 flex items-center gap-2">
           {onBack && (
             <button
               onClick={onBack}
@@ -40,7 +40,7 @@ export const Screen: React.FC<{
             </button>
           )}
           <div className="flex-1 min-w-0">
-            {title && <h1 className="font-serif text-[23px] font-semibold leading-tight truncate">{title}</h1>}
+            {title && <h1 className="font-serif text-[23px] font-semibold leading-[1.15] text-balance">{title}</h1>}
           </div>
           {right}
         </div>

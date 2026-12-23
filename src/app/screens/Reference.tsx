@@ -9,6 +9,7 @@ import React, { useRef, useState } from 'react';
 import { ImagePlus, Info, X } from 'lucide-react';
 import { garmentById, garmentName } from '../data/catalog';
 import type { ReferenceImage } from '../services/types';
+import { orderProgress } from './OrderFlow';
 import { useNav } from '../nav';
 import { useDraft } from '../state/orderDraft';
 import { Button, DemoTag, ErrorBanner, Field, Input, Note, Screen, TextArea } from '../ui/kit';
@@ -81,6 +82,7 @@ export const ReferenceScreen: React.FC = () => {
     <Screen
       onBack={nav.back}
       title="Reference images"
+      progress={orderProgress(6)}
       subtitle={garmentName(garmentById(draft.garmentId))}
       footer={
         <Button

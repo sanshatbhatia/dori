@@ -463,7 +463,7 @@ export const PersonalizeScreen: React.FC = () => {
       title={step === 0 ? `Hi ${customer.fullName.split(' ')[0]}` : STEPS[step]}
       subtitle={
         [
-          'A few details help us tailor suggestions and previews to you.',
+          'A few details help us tailor suggestions to you.',
           'Pick the size you usually wear. You can be more specific per garment.',
           'This only personalises styling ideas — it never limits what you can order. “Unsure” is fine.',
           'What do you usually wear? Select all the styles that feel like you.',
