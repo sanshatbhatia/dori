@@ -43,6 +43,7 @@ The Studio opens with the order's starting design and context:
 - the latkan setting
 - notes
 - garment, size, occasion, fabric and height chips
+- a mannequin whose width follows the clothing size and whose length follows the height (a visual guide, not a measurement)
 
 It returns a `StudioResult` with the structured selections, the latkan setting, notes and an optional preview JPEG. The preview picture is never the design itself; the design is the structured selections.
 
@@ -55,7 +56,7 @@ It returns a `StudioResult` with the structured selections, the latkan setting, 
 | Feature | In this build | Production needs |
 | --- | --- | --- |
 | Phone OTP | Fixed test code, no SMS | An SMS OTP provider (e.g. Firebase Auth, MSG91, Twilio Verify) |
-| Accounts and data | Stored in this browser's localStorage | A database with per-customer authorization |
+| Accounts and data | Stored in this browser (records in localStorage, pictures in IndexedDB) | A database with per-customer authorization |
 | Reference images | Downscaled and stored on the device | File storage (e.g. Firebase Storage or S3) with private access |
 | Consultation availability | Generated sample slots | Real stylist calendars |
 | Stylist assignment | Job runs in the browser on each request and every 30 s | **Backend scheduled job** (see below) |
