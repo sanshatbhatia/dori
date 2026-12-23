@@ -14,7 +14,7 @@
 <body>
 <header>
   <a class="brand" href="#top"><img src="./media/logo.png" alt="" width="34" height="42">Dori</a>
-  <nav><a href="#how">How it works</a><a href="#film">Film</a><a href="#investors">Investors</a></nav>
+  <nav><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#film">Film</a><a href="#investors">Investors</a></nav>
 </header>
 <main>
   <svg id="thread" aria-hidden="true"><path/></svg>
@@ -31,6 +31,11 @@
       <p id="hint">Pull a dori to change the outfit</p>
       <p id="live" class="sr" aria-live="polite"></p>
     </div>
+  </section>
+
+  <section id="looks" class="looks">
+    <div class="top"><h2>Start from one of these</h2><p>Tap an outfit to wear it. It follows you down the page.</p><div class="arrows"><button type="button" id="prev" aria-label="Previous outfits">←</button><button type="button" id="next" aria-label="More outfits">→</button></div></div>
+    <div class="rail" id="rail" tabindex="0" role="group" aria-label="Outfits to start from"></div>
   </section>
 
   <section class="knot" aria-label="The problem">
@@ -73,6 +78,11 @@
     </section>
   </div>
 
+  <section class="versus">
+    <h2>The usual way, and ours</h2>
+    <dl id="versus"></dl>
+  </section>
+
   <section id="film" class="film">
     <h2>One minute, from your door and back</h2>
     <video controls playsinline preload="metadata" poster="./media/film-poster.jpg" src="./media/dori-film.mp4"></video>
@@ -99,9 +109,21 @@
       <div><h3>Shweta Bhatia</h3><p>Co-founder. Craft, production and quality, with about 8 years in boutique work.</p></div>
       <div><h3>First cities</h3><p>Faridabad and Gurugram, served by one workshop.</p></div>
     </div>
-    <a class="btn" href="mailto:investors@dori.in">investors@dori.in</a>
+    <p class="mail">investors@dori.in <small>This inbox opens at launch.</small></p>
+  </section>
+
+  <section class="ask">
+    <h2>Good to know</h2>
+    <div>
+      <details open><summary>Can I order today?</summary><p>Not yet. Dori is getting ready to launch, starting with Faridabad and Gurugram. You can try the design prototype now.</p></details>
+      <details><summary>Do I bring my own fabric?</summary><p>Yes. You choose the main fabric, and we collect it from your home. We look after the standard linings and trims.</p></details>
+      <details><summary>What can I have made?</summary><p>Indian, Western and Indo-Western outfits. The figure on this page shows a lehenga, the first garment in the Design Studio.</p></details>
+      <details><summary>When would I pay?</summary><p>The plan is an itemised price first, then a part payment once you have approved the design.</p></details>
+      <details><summary>What if it doesn’t fit?</summary><p>We review the fit with you after delivery and take care of alterations.</p></details>
+    </div>
   </section>
 </main>
+<ol id="spool" aria-hidden="true"></ol>
 <footer>
   <img src="./media/logo.png" alt="" width="74" height="90">
   <p class="end">Design it. We’ll tailor it.</p>

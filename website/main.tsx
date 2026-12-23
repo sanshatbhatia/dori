@@ -1,7 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {MannequinStage} from '../src/components/MannequinStage';
-import {GARMENTS, getDefaults} from '../src/data/garments';
+import {GARMENTS, checkCompatibilityReason, getDefaults} from '../src/data/garments';
 import type {SelectionState} from '../src/types';
 import outfit from './media/outfit.webp';
 import {bag, door, fabric, machine, openDoor, sceneDefs, seam, tassel} from './scenes';
@@ -27,6 +27,7 @@ const optsOf = (id: string) => CATS.find((c) => c.id === id)!.opts.filter((o) =>
 const nameOf = (sel: SelectionState, id: string) => optsOf(id).find((o) => o.id === sel[id])!.name;
 
 let pull: (id: string) => void = () => {};
+let wear: (look: SelectionState) => void = () => {};
 let touched = false;
 
 function Figure() {
@@ -35,9 +36,18 @@ function Figure() {
   const host = useRef<HTMLDivElement>(null);
 
   pull = (id) => {
-    const o = optsOf(id);
+    const o = optsOf(id), cat = CATS.find((c) => c.id === id)!;
     setBack(id === 'blouseBack');
-    setSel((s) => ({...s, [id]: o[(o.findIndex((x) => x.id === s[id]) + 1) % o.length].id}));
+    // the next option that works with the rest of the outfit, by the Studio's own rules
+    setSel((s) => {
+      const from = o.findIndex((x) => x.id === s[id]);
+      const next = o.map((_, i) => o[(from + 1 + i) % o.length]).find((x) => !checkCompatibilityReason('lehenga', cat, x.id, s));
+      return {...s, [id]: (next ?? o[from]).id};
+    });
+  };
+  wear = (look) => {
+    setBack(false);
+    setSel({...getDefaults(), ...look});
   };
 
   // the Studio stage brings its own buttons and white ground; the page shows only the figure
@@ -116,6 +126,7 @@ const showMine = (url: string) => {
 /* ---------- pictures ---------- */
 $('.pickup svg').innerHTML = `${sceneDefs}<g transform="translate(-230 0)">${fabric()}</g><g transform="translate(190 0)">${bag()}</g>`;
 $('.shop svg').innerHTML = `${seam()}${machine()}`;
+$('.shop').insertAdjacentHTML('beforeend', `<div class="checks" aria-hidden="true">${`<svg viewBox="-26 -70 52 100"><path d="M0 -70 V-22" stroke="#D9BC6E" stroke-width="3"/><circle r="24" fill="#E8D595"/><path d="M-10 0 L-3 8 L11 -8" stroke="#0B2418" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`.repeat(6)}</div>`);
 $('.arrive svg').innerHTML = `${door('home')}<image class="worn" href="${outfit}" x="-262" y="-706" width="524" height="730"/>`;
 $('.measure svg').innerHTML = `<g fill="none" stroke="#D9BC6E" stroke-width="7" stroke-linecap="round"><path class="tape" d="M205 137 Q280 118 355 137"/><path class="tape" d="M232 243 Q280 258 328 243"/><path class="tape" d="M506 246 V742"/></g><g stroke="#174D33" stroke-width="1.5"><path d="M205 137 H92 M232 246 H60 M490 246 H522 M490 742 H522"/></g><text x="86" y="142" text-anchor="end">Shoulder</text><text x="54" y="251" text-anchor="end">Waist</text><text x="520" y="500">Length</text>`;
 showMine(outfit);
@@ -195,6 +206,46 @@ $('#copy').addEventListener('click', async () => {
   setTimeout(() => ($('#copy').textContent = 'Copy my design'), 2000);
 });
 
+/* ---------- outfits to start from ---------- */
+const pics = import.meta.glob<string>('./media/look-*.webp', {eager: true, import: 'default'});
+const LOOKS: {id: string; name: string; sel: SelectionState}[] = [
+  {id: 'wrap', name: 'Sweetheart, wrapped at the waist', sel: {neckline: 'sweetheart', skirt: 'circular', dupattaDrape: 'aroundBody'}},
+  {id: 'mermaid', name: 'Corset and mermaid skirt', sel: {blouseFront: 'corset', neckline: 'square', sleeves: 'sleeveless', skirt: 'mermaid', dupattaDrape: 'bothShoulders'}},
+  {id: 'tiered', name: 'Bell sleeves and tiers', sel: {neckline: 'vneck', sleeves: 'bell', skirt: 'tiered', dupattaDrape: 'oneShoulder'}},
+  {id: 'peplum', name: 'Peplum and pleats', sel: {blouseFront: 'peplum', neckline: 'boat', sleeves: 'full', skirt: 'pleated', dupattaDrape: 'crossBody'}},
+  {id: 'puff', name: 'Puff sleeves, open front', sel: {neckline: 'square', sleeves: 'puff', skirt: 'panelled', dupattaDrape: 'frontOpen'}},
+  {id: 'classic', name: 'Round neck, one shoulder', sel: {neckline: 'round', sleeves: 'elbow', skirt: 'flared', dupattaDrape: 'oneShoulder'}},
+];
+$('#rail').innerHTML = LOOKS.map((l) => `<button type="button" id="look-${l.id}"><img src="${pics[`./media/look-${l.id}.webp`] ?? ''}" alt="" loading="lazy" width="560" height="780"><span>${l.name}</span></button>`).join('');
+LOOKS.forEach((l) =>
+  $(`#look-${l.id}`).addEventListener('click', () => {
+    touched = true;
+    wear(l.sel);
+    all('#rail button').forEach((b) => b.setAttribute('aria-pressed', String(b.id === `look-${l.id}`)));
+    $('#live').textContent = `Now wearing: ${l.name}`;
+    scrollTo({top: innerWidth <= 1000 ? $('.stage').offsetTop : 0, behavior: calm ? 'auto' : 'smooth'});
+  }),
+);
+
+const slide = (d: number) => $('#rail').scrollBy({left: d * ($('#rail button').clientWidth + 18), behavior: calm ? 'auto' : 'smooth'});
+$('#prev').addEventListener('click', () => slide(-1));
+$('#next').addEventListener('click', () => slide(1));
+
+/* ---------- the usual way, and ours ---------- */
+$('#versus').innerHTML = [
+  ['You describe it and hope', 'You see it before it is made'],
+  ['Trip after trip to the shop', 'We come to your home'],
+  ['A price said out loud', 'An itemised price, up front'],
+  ['Details kept in someone’s head', 'Every detail in writing'],
+  ['Checked if there is time', 'Six-point check, every piece'],
+].map(([a, b]) => `<div><dt><span>${a}</span></dt><dd>${b}</dd></div>`).join('');
+const rows = all('#versus dt span');
+
+/* ---------- where you are on the thread ---------- */
+const STOPS = ['Design', 'Home visit', 'Pickup', 'Written order', 'Workshop', 'Delivery'];
+$('#spool').innerHTML = STOPS.map((s) => `<li>${s}</li>`).join('');
+const stops = all('#spool li'), steps = all('.step, .arrive');
+
 /* ---------- the thread ---------- */
 const N = 260;
 const knot = Array.from({length: N}, (_, i) => {
@@ -256,6 +307,14 @@ function draw() {
     wheel.style.transform = `rotate(${sew}deg)`;
     needle.style.transform = `translateY(${Math.sin(sew / 9) * 9}px)`;
   }
+  rows.forEach((r) => r.style.setProperty('--cut', String(calm ? 1 : smooth((innerHeight * 0.78 - r.getBoundingClientRect().top) / (innerHeight * 0.16)))));
+  const at = steps.findIndex((s) => {
+    const r = s.getBoundingClientRect();
+    return r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
+  });
+  $('#spool').className = at < 0 ? '' : at % 2 ? 'on dark' : 'on';
+  stops.forEach((s, i) => (s.className = i === at ? 'now' : i < at ? 'done' : ''));
+  if (!calm && scrollY < innerHeight) $('#figure').style.transform = `translateY(${scrollY * 0.12}px)`;
   const m = calm ? 1 : smooth((across($('.measure')) - 0.25) / 0.28);
   tapes.forEach(({p, l}) => {
     p.style.strokeDasharray = String(l + 1);
