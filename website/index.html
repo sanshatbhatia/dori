@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dori</title>
+<meta name="claude:search" content="The website for Dori, a doorstep boutique service: design an outfit, a stylist visits to measure and collect the fabric, and it comes back stitched. Visitors pull hanging tassels to change a painted lehenga, then follow a gold thread down the page. Deep green, cream and gold. Also a landing page or product site.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Design your outfit. A Dori stylist comes home to measure you and collect your fabric, and it comes back stitched.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#top"><img src="./media/logo.png" alt="" width="34" height="42">Dori</a>
+  <nav><a href="#how">How it works</a><a href="#film">Film</a><a href="#investors">Investors</a></nav>
+</header>
+<main>
+  <svg id="thread" aria-hidden="true"><path/></svg>
+
+  <section id="top" class="hero">
+    <div class="say">
+      <h1>The whole boutique, at your doorstep.</h1>
+      <p>Design your outfit here. We come home, measure you, collect your fabric, stitch it and bring it back.</p>
+      <div class="acts"><a class="btn" href="#how">See how it works</a><a class="txt" href="https://dori-zeta.vercel.app">Open the app prototype</a></div>
+    </div>
+    <div class="stage">
+      <div id="cords" role="group" aria-label="Change the outfit"></div>
+      <div id="figure" role="img" aria-label="A painted figure wearing the outfit you design"></div>
+      <p id="hint">Pull a dori to change the outfit</p>
+      <p id="live" class="sr" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="knot" aria-label="The problem">
+    <div class="pin">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path/></svg>
+      <p class="k1"><span>Shop visits.</span> <span>Guesswork.</span> <span>Alterations.</span></p>
+      <p class="k2">Dori takes care of all of it.</p>
+    </div>
+  </section>
+
+  <div id="how">
+    <section class="step night">
+      <div class="art"><div class="phone"><img src="./media/app-studio.webp" alt="The Dori app's Design Studio with a lehenga on the mannequin" loading="lazy"></div></div>
+      <div class="copy"><h2>Design it in the app</h2><p>Choose the neckline, sleeves, skirt, drape and back. The outfit changes as you tap, on a figure that follows your size and height.</p></div>
+    </section>
+
+    <section class="step day flip">
+      <div class="art measure"><img class="mine" alt="Your outfit being measured"><svg viewBox="0 0 560 780" aria-hidden="true"></svg></div>
+      <div class="copy"><h2>A stylist comes home</h2><p>She takes your measurements, goes through the design with you, and tells you what will work with your fabric before anything is final.</p></div>
+    </section>
+
+    <section class="step night">
+      <div class="art pickup"><svg viewBox="-470 -440 940 480" role="img" aria-label="Folded fabric beside a Dori pickup bag"></svg></div>
+      <div class="copy"><h2>Your fabric leaves with her</h2><p>It is checked, labelled and packed at your home, so it stays matched to your order all the way to the workshop.</p></div>
+    </section>
+
+    <section class="step day flip">
+      <div class="art"><article class="spec"><h3>Your order</h3><img class="mine" alt="The outfit you designed"><dl id="spec"></dl><p>Nothing is cut until you approve it.</p><button id="copy" type="button">Copy my design</button></article></div>
+      <div class="copy"><h2>Everything goes in writing</h2><p>This is the outfit you made at the top of the page. With a real order, your measurements, fabric and an itemised price are added to it.</p><a class="txt" href="#top">Change the outfit</a></div>
+    </section>
+
+    <section class="step night">
+      <div class="art shop"><svg viewBox="-520 -430 900 470" role="img" aria-label="A sewing machine stitching sage fabric"></svg></div>
+      <div class="copy"><h2>Stitched in our own workshop</h2><p>One team cuts it, stitches it and puts it through a six-point quality check. You follow each stage in the app.</p></div>
+    </section>
+
+    <section class="arrive">
+      <div class="art"><svg viewBox="-420 -830 840 850" role="img" aria-label="A door opening on the finished outfit"></svg></div>
+      <div class="copy"><h2>Back at your door</h2><p>Try it on. If the fit needs a tweak, we take care of that too.</p></div>
+    </section>
+  </div>
+
+  <section id="film" class="film">
+    <h2>One minute, from your door and back</h2>
+    <video controls playsinline preload="metadata" poster="./media/film-poster.jpg" src="./media/dori-film.mp4"></video>
+  </section>
+
+  <section class="women">
+    <h2>Women at both ends of the thread</h2>
+    <div class="two">
+      <p><b>At your door</b>Trained women stylists take measurements and fittings at home, so customers feel comfortable. We plan to find and train many of them with local NGOs.</p>
+      <p><b>In the workshop</b>Women tailors move from irregular piece-work at home to monthly pay, daytime shifts and a skill they can grow.</p>
+    </div>
+  </section>
+
+  <section id="investors" class="invest">
+    <h2>A huge craft, still running on memory</h2>
+    <dl class="nums">
+      <div><dt>$95.7B</dt><dd>India’s apparel market in 2025<small>CMAI, 1Lattice, Mint</small></dd></div>
+      <div><dt>About 12M</dt><dd>custom tailors across India<small>Data For India, 2024</small></dd></div>
+      <div><dt>About 99%</dt><dd>work informally, without digital orders or quality checks<small>PLFS, Data For India</small></dd></div>
+    </dl>
+    <p class="note">These describe the whole industry, not the part Dori can reach. In our first survey, in Delhi NCR, 12 of 23 people said they would try Dori and 10 said maybe.</p>
+    <div class="who">
+      <div><h3>Aishwarya Bhatia</h3><p>Co-founder. Product, technology and growth.</p></div>
+      <div><h3>Shweta Bhatia</h3><p>Co-founder. Craft, production and quality, with about 8 years in boutique work.</p></div>
+      <div><h3>First cities</h3><p>Faridabad and Gurugram, served by one workshop.</p></div>
+    </div>
+    <a class="btn" href="mailto:investors@dori.in">investors@dori.in</a>
+  </section>
+</main>
+<footer>
+  <img src="./media/logo.png" alt="" width="74" height="90">
+  <p class="end">Design it. We’ll tailor it.</p>
+  <p>Dori is getting ready to launch. The app and the figure on this page are a working prototype, and orders are not open yet.</p>
+</footer>
+<script type="module" src="./main.tsx"></script>
+</body>
+</html>
