@@ -10,6 +10,7 @@
 // scheduler job and notifications. Demo controls (see `demo` below) let a presenter move requests
 // through the workflow; every such change is recorded with actor "demo".
 
+import { packJson, unpackJson } from './imageStore';
 import { ApiError, type DoriApi, type OtpChallenge, type RequestDetail, type Slot, type SubmitRequestInput, type VerifyResult } from './api';
 import type {
   AppNotification,
@@ -88,13 +89,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function load(): DB {
   try {
     const raw = localStorage.getItem(DB_KEY);
-    return raw ? { ...emptyDb(), ...JSON.parse(raw) } : emptyDb();
+    return raw ? { ...emptyDb(), ...unpackJson(raw) } : emptyDb();
   } catch {
     return emptyDb();
   }
 }
 function save(db: DB) {
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  localStorage.setItem(DB_KEY, packJson(db));
 }
 
 export interface DemoFlags {
@@ -117,6 +118,17 @@ export const normalizePhone = (input: string): string | null => {
   const digits = input.replace(/\D/g, '');
   const local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
   return /^[6-9]\d{9}$/.test(local) ? `+91${local}` : null;
+};
+
+/** what exactly is wrong with a phone number, or null when it is fine */
+export const phoneProblem = (input: string): string | null => {
+  if (normalizePhone(input)) return null;
+  const digits = input.replace(/\D/g, '');
+  const local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+  if (!local) return 'Enter your 10-digit mobile number.';
+  if (local.length < 10) return `That’s ${local.length} digit${local.length === 1 ? '' : 's'}. A mobile number has 10.`;
+  if (local.length > 10) return `That’s ${local.length} digits. A mobile number has 10, without the +91.`;
+  return `Indian mobile numbers start with 6, 7, 8 or 9. This one starts with ${local[0]}.`;
 };
 
 // deterministic "busy" pattern for demo availability

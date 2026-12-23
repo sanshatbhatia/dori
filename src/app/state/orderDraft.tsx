@@ -8,6 +8,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { garmentById } from '../data/catalog';
+import { packJson, unpackJson } from '../services/imageStore';
 import type {
   Customer,
   Design,
@@ -144,7 +145,7 @@ export const OrderDraftProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (!key) return;
     try {
       const raw = localStorage.getItem(key);
-      setDraft(raw ? { ...emptyDraft(), ...JSON.parse(raw) } : emptyDraft());
+      setDraft(raw ? { ...emptyDraft(), ...unpackJson(raw) } : emptyDraft());
     } catch {
       setDraft(emptyDraft());
     }
@@ -154,7 +155,7 @@ export const OrderDraftProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     (d: OrderDraft) => {
       if (!key) return;
       try {
-        localStorage.setItem(key, JSON.stringify(d));
+        localStorage.setItem(key, packJson(d));
       } catch {
         // storage full (large reference images): keep the draft in memory for this visit
       }

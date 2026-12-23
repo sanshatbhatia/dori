@@ -72,8 +72,9 @@ export function DesignStudio({ initial, initialNotes = '', context, onExit, done
   const [latkanBoxOrientation, setLatkanBoxOrientation] = useState<LatkanBoxOrientation>('horizontal');
 
   // Undo / Redo history
-  const [history, setHistory] = useState<HistoryStep[]>([]);
-  const [historyIndex, setHistoryIndex] = useState<number>(-1);
+  // the first step is the design the Studio opened with, so undo always comes back to it
+  const [history, setHistory] = useState<HistoryStep[]>(() => [{ g: 'lehenga', sel: selections.lehenga, beltLatkan }]);
+  const [historyIndex, setHistoryIndex] = useState<number>(0);
 
   // Notifications and feedback
   const [toast, setToast] = useState<string>('');
@@ -189,12 +190,8 @@ export function DesignStudio({ initial, initialNotes = '', context, onExit, done
       if (prevStep.beltLatkan) {
         setBeltLatkan(prevStep.beltLatkan);
       }
-    } else if (historyIndex === 0) {
-      setHistoryIndex(-1);
-      setSelections((prev) => ({ ...prev, [currentGarment]: getDefaults(currentGarment) }));
-      setBeltLatkan(currentGarment === 'lehenga' ? 'heavy' : 'none');
     }
-  }, [currentGarment, history, historyIndex]);
+  }, [history, historyIndex]);
 
   // Redo
   const handleRedo = useCallback(() => {
@@ -261,9 +258,13 @@ export function DesignStudio({ initial, initialNotes = '', context, onExit, done
   // Reset all
   const handleResetAll = useCallback(() => {
     setShowReset(false);
-    setSelections((prev) => ({ ...prev, [currentGarment]: getDefaults(currentGarment) }));
-    flashToast('Design reset. Undo still holds your history.');
-  }, [currentGarment, flashToast]);
+    const defaults = getDefaults(currentGarment);
+    const newHistory = history.slice(0, historyIndex + 1).concat([{ g: currentGarment, sel: defaults, beltLatkan }]);
+    setSelections((prev) => ({ ...prev, [currentGarment]: defaults }));
+    setHistory(newHistory);
+    setHistoryIndex(newHistory.length - 1);
+    flashToast('Design reset. Undo brings your design back.');
+  }, [currentGarment, history, historyIndex, beltLatkan, flashToast]);
 
   // Unsaved changes: anything different from what the Studio opened with
   const startRef = useRef(JSON.stringify({ s: selections.lehenga, b: beltLatkan, n: initialNotes }));
@@ -336,7 +337,7 @@ export function DesignStudio({ initial, initialNotes = '', context, onExit, done
       <StudioHeader
         currentGarment={currentGarment}
         onSelectGarment={handleSelectGarment}
-        canUndo={historyIndex >= 0}
+        canUndo={historyIndex > 0}
         canRedo={historyIndex < history.length - 1}
         onUndo={handleUndo}
         onRedo={handleRedo}

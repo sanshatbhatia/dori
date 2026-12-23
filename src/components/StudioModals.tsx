@@ -372,7 +372,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({ message })
   if (!message) return null;
 
   return (
-    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] z-40 bg-[#000000] text-[#ffffff] px-3.5 py-2.5 rounded-2xl shadow-xl flex items-start gap-2.5 text-xs leading-snug animate-toast border border-white/10">
+    <div className="absolute bottom-3 inset-x-4 z-40 bg-[#000000] text-[#ffffff] px-3.5 py-2.5 rounded-2xl shadow-xl flex items-start gap-2.5 text-xs leading-snug animate-toast border border-white/10">
       <span className="w-1.5 h-1.5 rounded-full bg-[#174d33] mt-1 flex-none" />
       <span className="font-body text-[11.5px]">{message}</span>
     </div>

@@ -20,20 +20,32 @@ import { Button, Chip, Choice, ErrorBanner, Field, Input, Note, Screen, SectionT
 // ---- shared pickers -------------------------------------------------------------------------
 
 export const cmToFtIn = (cm: number) => {
-  const totalIn = cm / 2.54;
-  return { ft: Math.floor(totalIn / 12), inch: Math.round(totalIn % 12) };
+  const total = Math.round(cm / 2.54);
+  return { ft: Math.floor(total / 12), inch: total % 12 };
 };
 
 export const HeightPicker: React.FC<{ profile: FitProfile; onChange: (p: Partial<FitProfile>) => void; error?: string }> = ({ profile, onChange, error }) => {
   const unit = profile.heightUnit;
-  const { ft, inch } = profile.heightCm ? cmToFtIn(profile.heightCm) : { ft: 0, inch: 0 };
+  // feet and inches keep what was typed: converting back from centimetres while typing would move them
+  const split = () => (profile.heightCm ? cmToFtIn(profile.heightCm) : undefined);
+  const [ft, setFt] = useState(() => String(split()?.ft ?? ''));
+  const [inch, setInch] = useState(() => String(split()?.inch ?? ''));
+  const typeFtIn = (f: string, i: string) => {
+    setFt(f);
+    setInch(i);
+    onChange({ heightCm: f ? Math.round((Number(f) * 12 + Number(i)) * 2.54) || undefined : undefined });
+  };
   return (
-    <Field label="Height" error={error} hint="Used to proportion your Studio previews and guide lengths.">
+    <Field label="Height" error={error} hint="Your stylist uses this to plan lengths.">
       <div className="flex gap-2 mb-2">
         <Chip selected={unit === 'cm'} onClick={() => onChange({ heightUnit: 'cm' })}>
           Centimetres
         </Chip>
-        <Chip selected={unit === 'ftin'} onClick={() => onChange({ heightUnit: 'ftin' })}>
+        <Chip selected={unit === 'ftin'} onClick={() => {
+            setFt(String(split()?.ft ?? ''));
+            setInch(String(split()?.inch ?? ''));
+            onChange({ heightUnit: 'ftin' });
+          }}>
           Feet & inches
         </Chip>
       </div>
@@ -53,21 +65,20 @@ export const HeightPicker: React.FC<{ profile: FitProfile; onChange: (p: Partial
         <div className="flex items-center gap-2">
           <Input
             inputMode="numeric"
+            id="height-ft"
             placeholder="5"
-            value={profile.heightCm ? String(ft) : ''}
-            onChange={(e) => {
-              const f = Number(e.target.value.replace(/\D/g, '')) || 0;
-              onChange({ heightCm: Math.round((f * 12 + inch) * 2.54) || undefined });
-            }}
+            value={ft}
+            onChange={(e) => typeFtIn(e.target.value.replace(/\D/g, '').slice(0, 1), inch)}
           />
           <span className="text-[14px] text-black/60">ft</span>
           <Input
+            id="height-in"
             inputMode="numeric"
             placeholder="4"
-            value={profile.heightCm ? String(inch) : ''}
+            value={inch}
             onChange={(e) => {
-              const i = Math.min(11, Number(e.target.value.replace(/\D/g, '')) || 0);
-              onChange({ heightCm: Math.round((ft * 12 + i) * 2.54) || undefined });
+              const v = e.target.value.replace(/\D/g, '').slice(0, 2);
+              typeFtIn(ft, v && String(Math.min(11, Number(v))));
             }}
           />
           <span className="text-[14px] text-black/60">in</span>
@@ -175,12 +186,13 @@ export const BodyTypePicker: React.FC<{ value?: BodyType; onChange: (b: BodyType
             aria-pressed={value === b.id}
             className={`text-left p-3 rounded-[20px] border transition ${value === b.id ? 'border-[#174D33] ring-1 ring-[#174D33] bg-[#174D33]/[0.04]' : 'border-black/10'}`}
           >
-            <BodyShape type={b.id} className="w-12 h-14 mb-1" />
+            <BodyShape type={b.id} className="w-full h-32 mb-2" />
             <div className="text-[14.5px] font-semibold">{b.label}</div>
             <div className="text-[11.5px] text-black/55 leading-snug mt-0.5">{b.description}</div>
           </button>
         ))}
       </div>
+      <div className="h-2.5" />
       <Choice
         id="body-unsure"
         selected={value === 'unsure'}
@@ -266,7 +278,7 @@ const DiscoverySheet: React.FC<{ open: boolean; onClose: () => void; onPick: (b:
         </div>
       ) : (
         <div className="text-center py-2">
-          <BodyShape type={best} className="w-24 h-28 mx-auto" />
+          <BodyShape type={best} className="w-32 h-44 mx-auto" />
           <p className="font-serif text-[24px] mt-2">You might feel at home with {bt.label}</p>
           <p className="text-[13px] text-black/60 mt-1 leading-relaxed">{bt.description}</p>
           <p className="text-[12.5px] text-black/50 mt-3 leading-relaxed">
@@ -386,7 +398,16 @@ export const PersonalizeScreen: React.FC = () => {
   const { setCustomer, errorMessage } = useSession();
   const nav = useNav();
   const toast = useToast();
-  const [step, setStep] = useState(0);
+  // the step is remembered on this device, so a refresh carries on where the customer was
+  const stepKey = `dori.onboarding.${customer.id}`;
+  const [step, setStepState] = useState(() => {
+    const s = Number(localStorage.getItem(stepKey));
+    return s > 0 && s < STEPS.length ? s : 0;
+  });
+  const setStep = (s: number) => {
+    setStepState(s);
+    localStorage.setItem(stepKey, String(s));
+  };
   const [name, setName] = useState(customer.fullName);
   const [profile, setProfile] = useState<FitProfile>(customer.fitProfile);
   const [address, setAddress] = useState<AddressInput>(emptyAddress());
@@ -398,6 +419,7 @@ export const PersonalizeScreen: React.FC = () => {
 
   const finish = async () => {
     const c = await api.completePersonalization();
+    localStorage.removeItem(stepKey);
     setCustomer(c);
     toast('Profile saved');
     nav.reset({ name: 'home' });

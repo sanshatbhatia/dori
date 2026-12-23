@@ -2050,7 +2050,8 @@ interface BlouseDetailsResult {
               <path
                 clipRule="evenodd"
                 d={`M 0 0 H ${STAGE_W} V ${STAGE_H} H 0 Z ${
-                  armPose === 'stretched'
+                  // from behind, the cloth hangs over the resting arm
+                  armPose === 'stretched' && !(armRestRad && isBack)
                     ? svgPath(
                         mir(
                           (() => {
@@ -2129,6 +2130,10 @@ interface BlouseDetailsResult {
             <g id="drape-cross-back" opacity={fade}>
               <path d={svgPath(drapeId === 'aroundBody' ? mir(CROSS_BODY_BACK_FALL) : CROSS_BODY_BACK_FALL)} fill={fabTheme.drapeColor} opacity="0.45" />
             </g>
+          )}
+          {/* Front open: the middle of the dupatta passes behind the neck */}
+          {painted && drapeId === 'frontOpen' && !isBack && (
+            <path id="drape-neck-back" d="M 196 156 Q 230 138 264 156 L 262 172 L 198 172 Z" fill={fabTheme.drapeColor} opacity={fade} />
           )}
           {/* Avatar Rear Hair (Layer Behind Shoulders & Torso) */}
           {!(painted && isBack) && <AvatarRenderer viewMode={viewMode} layer="rearHair" />}

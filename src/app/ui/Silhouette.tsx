@@ -151,40 +151,62 @@ export const GarmentArtFor: React.FC<{ garmentId?: string; className?: string }>
   return <GarmentArt silhouette={g?.silhouette || 'kurti'} className={className} />;
 };
 
-/** body-type illustrations: a soft figure outline with the shoulder, waist and hip widths of each type */
-export const BodyShape: React.FC<{ type: 'apple' | 'pear' | 'hourglass' | 'rectangle' | 'unsure'; className?: string }> = ({ type, className }) => {
-  // half-widths at shoulder, bust, waist, hip
-  const [sh, bu, wa, hi] = {
-    apple: [19, 20, 21, 18],
-    pear: [15, 15, 13, 23],
-    hourglass: [19, 19, 11, 20],
-    rectangle: [17, 17, 15, 17],
-    unsure: [17, 17, 15, 17],
-  }[type];
+type Pt = [number, number];
+
+/** smooth open curve through the points (Catmull-Rom) */
+const smooth = (p: Pt[], move = true) => {
+  let d = move ? `M ${p[0][0]} ${p[0][1]}` : '';
+  for (let i = 0; i < p.length - 1; i++) {
+    const [a, b, c, e] = [p[i - 1] || p[i], p[i], p[i + 1], p[i + 2] || p[i + 1]];
+    const f = (n: number) => n.toFixed(1);
+    d += ` C ${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${c[0]} ${c[1]}`;
+  }
+  return d;
+};
+
+/**
+ * Body-type illustrations: a front-facing figure from head to knee. Only the shoulder, bust, waist
+ * and hip widths change between types, so the cards can be compared at a glance.
+ */
+const BODY_WIDTHS = {
+  // half-widths at the shoulder, bust, waist, hip and upper thigh
+  apple: [18.5, 19, 21, 18.5, 16],
+  pear: [15.5, 14, 11.5, 23.5, 22],
+  hourglass: [19.5, 18, 10.5, 20.5, 18.5],
+  rectangle: [17.5, 15.5, 14.5, 16.5, 15],
+  unsure: [17.5, 16, 13.5, 18, 16.5],
+};
+export const BodyShape: React.FC<{ type: keyof typeof BODY_WIDTHS; className?: string }> = ({ type, className }) => {
+  const [sh, bu, wa, hi, th] = BODY_WIDTHS[type];
   const c = 50;
-  const pts = (k: 1 | -1) => [
-    [c + k * 4.5, 16],
-    [c + k * 5, 21],
-    [c + k * sh, 27],
-    [c + k * bu, 41],
-    [c + k * wa, 56],
-    [c + k * hi, 72],
-    [c + k * hi * 0.78, 92],
-    [c + k * hi * 0.55, 112],
-  ];
-  const L = pts(-1);
-  const R = pts(1).reverse();
-  const curve = (p: number[][]) => p.map((q, i) => (i === 0 ? `M ${q[0]} ${q[1]}` : `T ${q[0]} ${q[1]}`)).join(' ');
-  const outline = `${curve(L)} L ${c} 112 L ${R[0][0]} ${R[0][1]} ${R.slice(1).map((q) => `T ${q[0]} ${q[1]}`).join(' ')} Z`;
+  const side = (k: 1 | -1) => {
+    const X = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [c + k * x, y]);
+    return {
+      // neck, shoulder, bust, waist, hip and the outside of the leg down to the knee
+      body: X([[3.4, 22], [3.8, 28], [8, 31.5], [sh - 3, 34], [sh - 0.5, 38], [sh - 2.4, 45], [bu, 53], [(bu + wa) / 2, 62], [wa, 71], [(wa + hi) / 2 + 0.8, 80], [hi, 91], [th, 106], [th * 0.72 + 1.5, 124], [th * 0.5 + 2.5, 142]]),
+      leg: X([[2.6, 142], [2, 124], [0.8, 108], [0, 101]]),
+      arm: X([[sh - 3, 34], [sh + 0.8, 37], [sh + 3, 46], [Math.max(sh, wa) + 6.5, 66], [hi + 7, 86], [hi + 8, 95], [hi + 5.6, 97], [hi + 4, 87], [Math.max(sh, wa) + 2.6, 68], [sh - 1.4, 50], [sh - 2.6, 44]]),
+    };
+  };
+  const [L, R] = [side(-1), side(1)];
+  const line = { stroke: '#174D33', strokeWidth: 1.3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const, strokeDasharray: type === 'unsure' ? '3 2.6' : undefined };
+  const last = (p: Pt[]) => p[p.length - 1];
+  const outline = `${smooth(L.body)} L ${L.leg[0].join(' ')}${smooth(L.leg, false)} ${smooth([...R.leg].reverse(), false)} L ${last(R.body).join(' ')}${smooth([...R.body].reverse(), false)}`;
   return (
-    <svg viewBox="0 0 100 120" className={className} aria-hidden="true">
-      <circle cx="50" cy="8.5" r="6" fill="rgba(23,77,51,0.07)" stroke="#174D33" strokeWidth="1.4" />
-      <path d={outline} fill="rgba(23,77,51,0.07)" stroke="#174D33" strokeWidth="1.5" strokeLinejoin="round" strokeDasharray={type === 'unsure' ? '3 3' : undefined} />
-      <path d={`M ${c - wa} 56 L ${c + wa} 56`} stroke="#174D33" strokeWidth="0.8" strokeDasharray="2 2" opacity="0.5" />
-      {type === 'unsure' && (
-        <text x="50" y="70" textAnchor="middle" fontSize="18" fill="#174D33" fontFamily="serif">
+    <svg viewBox="8 2 84 142" className={className} aria-hidden="true">
+      {[L, R].map((s, i) => (
+        <path key={i} d={smooth(s.arm)} fill="#f1f5f2" {...line} strokeWidth={1.1} />
+      ))}
+      <path d={outline} fill="#dfe8e2" {...line} />
+      <ellipse cx={c} cy="14" rx="7" ry="9" fill="#dfe8e2" {...line} />
+      {type === 'unsure' ? (
+        <text x={c} y="80" textAnchor="middle" fontSize="26" fill="#174D33" fontFamily="serif">
           ?
         </text>
+      ) : (
+        ([[bu, 53], [wa, 71], [hi, 91]] as Pt[]).map(([w, y]) => (
+          <path key={y} d={`M ${c - w} ${y} Q ${c} ${y + 4} ${c + w} ${y}`} fill="none" stroke="#174D33" strokeWidth="0.9" strokeDasharray="2.4 2" opacity="0.6" />
+        ))
       )}
     </svg>
   );

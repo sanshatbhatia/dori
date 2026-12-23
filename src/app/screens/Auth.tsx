@@ -10,7 +10,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MessageSquareText, ShieldCheck } from 'lucide-react';
 import { api } from '../services';
 import { ApiError, type OtpChallenge } from '../services/api';
-import { normalizePhone } from '../services/devBackend';
+import { phoneProblem } from '../services/devBackend';
 import { useSession } from '../state/session';
 import { Button, DemoTag, ErrorBanner, Field, Input, Note, Screen, formatPhone } from '../ui/kit';
 
@@ -101,8 +101,9 @@ const PhoneStep: React.FC<{ phone: string; onPhone: (p: string) => void; onBack:
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setError('');
-    if (!normalizePhone(phone)) {
-      setError('Enter a valid 10-digit Indian mobile number.');
+    const problem = phoneProblem(phone);
+    if (problem) {
+      setError(problem);
       return;
     }
     setLoading(true);
@@ -137,7 +138,10 @@ const PhoneStep: React.FC<{ phone: string; onPhone: (p: string) => void; onBack:
               maxLength={14}
               value={phone}
               invalid={!!error}
-              onChange={(e) => onPhone(e.target.value.replace(/[^\d ]/g, ''))}
+              onChange={(e) => {
+                setError('');
+                onPhone(e.target.value.replace(/[^\d ]/g, ''));
+              }}
               autoFocus
             />
           </div>
@@ -149,6 +153,17 @@ const PhoneStep: React.FC<{ phone: string; onPhone: (p: string) => void; onBack:
         </span>
         No SMS is sent in this demo. On the next screen use the test code <b>123456</b>.
       </Note>
+      <Button
+        variant="secondary"
+        block
+        id="phone-demo"
+        onClick={() => {
+          setError('');
+          onPhone('98765 43210');
+        }}
+      >
+        Use demo number
+      </Button>
     </Screen>
   );
 };

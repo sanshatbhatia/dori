@@ -1062,6 +1062,19 @@ const aroundWrapL: DrapePiece = {
   clipToSkirt: true,
   shadowEdges: [0],
 };
+// Front open: the dupatta rests round the neck and both ends hang down the front, open in the middle
+const frontPanelL: DrapePiece = {
+  poly: [[212, 151], [205, 176], [198, 214], [189, 280], [183, 360], [178, 460], [174, 560], [170, 648], [160, 644], [149, 652], [138, 645], [126, 651],
+    [131, 560], [138, 460], [145, 360], [154, 280], [166, 218], [178, 180], [188, 157], [200, 151]],
+  borders: [[[212, 151], [205, 176], [198, 214], [189, 280], [183, 360], [178, 460], [174, 560], [170, 648]], [[170, 648], [160, 644], [149, 652], [138, 645], [126, 651]]],
+  folds: [[[205, 153], [190, 215], [180, 280], [173, 360], [168, 460], [163, 560], [159, 646]], [[199, 154], [182, 216], [171, 280], [163, 360], [157, 460], [152, 560], [147, 650]],
+    [[193, 156], [174, 217], [162, 280], [154, 360], [147, 460], [141, 560], [136, 646]]],
+  corners: [[170, 648], [126, 651]],
+  strips: true,
+  butis: true,
+  shadowEdges: [0],
+};
+DRAPES.frontOpen = [frontPanelL, mirP(frontPanelL)];
 DRAPES.aroundBody = [aroundWrapL, mirP(aroundWrapL), aroundPallu];
 const aroundWrapBack: DrapePiece = {
   // from behind, the wrap covers the back of the skirt
@@ -1093,6 +1106,15 @@ export const DRAPES_BACK: Record<string, DrapePiece[]> = {
   ],
   // the fall hanging down the back from the right shoulder
   crossBody: [crossFall],
+  // the middle of the dupatta, resting in a soft curve across the shoulders
+  frontOpen: [
+    {
+      poly: [[176, 164], [194, 154], [212, 148], [230, 150], [248, 148], [266, 154], [284, 164], [282, 180], [268, 200], [250, 213], [230, 218], [210, 213], [192, 200], [178, 180]],
+      borders: [[[176, 164], [178, 180], [192, 200], [210, 213], [230, 218], [250, 213], [268, 200], [282, 180], [284, 164]]],
+      folds: [[[186, 159], [204, 176], [230, 184], [256, 176], [274, 159]], [[180, 163], [200, 188], [230, 199], [260, 188], [280, 163]]],
+      strips: true,
+    },
+  ],
   // the wrap over the back of the skirt, and the pallu hanging down the back from the left shoulder
   aroundBody: [aroundWrapBack, mirP(crossFall)],
 };
