@@ -7,7 +7,7 @@
 // Dori's line illustrations. No third-party or scraped imagery is used.
 
 import { getDefaults } from '../../data/garments';
-import type { ExploreItem, StudioConfig } from '../services/types';
+import type { BodyType, ClothingStyle, ExploreItem, FitProfile, StudioConfig } from '../services/types';
 
 const look = (sel: Record<string, string>, beltLatkan: StudioConfig['beltLatkan'] = 'heavy'): StudioConfig => ({
   studioGarment: 'lehenga',
@@ -191,3 +191,42 @@ export const EXPLORE_ITEMS: ExploreItem[] = [
     description: 'A flowing kaftan for comfort at home or on holiday.',
   },
 ];
+
+// ---- suggestions --------------------------------------------------------------------------------
+
+/** which looks go with each style a customer says they wear */
+const STYLE_MATCH: Record<ClothingStyle, string[]> = {
+  casual: ['exp_classic_round', 'exp_kurti', 'exp_dress'],
+  formal: ['exp_coord', 'exp_jacket_set', 'exp_kurti'],
+  traditional: ['exp_halfsaree', 'exp_classic_round', 'exp_anarkali', 'exp_blouse'],
+  indo_western: ['exp_corset_mermaid', 'exp_jacket_set', 'exp_dhoti', 'exp_saree_gown'],
+  western: ['exp_dress', 'exp_coord', 'exp_corset_mermaid'],
+  party: ['exp_corset_mermaid', 'exp_saree_gown', 'exp_peplum_tiered', 'exp_halter_cross'],
+  sportswear: ['exp_coord', 'exp_dhoti'],
+  ethnic_chic: ['exp_jacket_set', 'exp_halter_cross', 'exp_dhoti', 'exp_sharara'],
+  minimalist: ['exp_kurti', 'exp_coord', 'exp_classic_round'],
+  street: ['exp_coord', 'exp_dhoti'],
+  resort: ['exp_kaftan', 'exp_dress', 'exp_halter_cross'],
+  retro: ['exp_peplum_tiered', 'exp_blouse', 'exp_dress'],
+};
+
+/** looks that follow the styling idea shown for each body type */
+const BODY_MATCH: Record<BodyType, string[]> = {
+  apple: ['exp_jacket_set', 'exp_anarkali', 'exp_kaftan'],
+  pear: ['exp_halfsaree', 'exp_halter_cross', 'exp_blouse', 'exp_anarkali'],
+  hourglass: ['exp_corset_mermaid', 'exp_peplum_tiered', 'exp_dress', 'exp_saree_gown'],
+  rectangle: ['exp_peplum_tiered', 'exp_halfsaree', 'exp_sharara'],
+  unsure: [],
+};
+
+/** looks picked for this customer, best first, with the reason shown on the card */
+export const suggestionsFor = (items: ExploreItem[], profile: FitProfile, limit = 4) =>
+  items
+    .map((item) => {
+      const styles = (profile.styles || []).filter((s) => STYLE_MATCH[s].includes(item.id));
+      const body = !!profile.bodyType && BODY_MATCH[profile.bodyType].includes(item.id);
+      return { item, style: styles[0], body, score: styles.length * 2 + (body ? 1.5 : 0) };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);

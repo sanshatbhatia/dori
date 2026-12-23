@@ -8,15 +8,15 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, Palette, Search, Sparkles } from 'lucide-react';
-import { OCCASIONS, STYLE_FAMILIES, garmentById, garmentName } from '../data/catalog';
-import { EXPLORE_ITEMS } from '../data/explore';
+import { BODY_TYPES, CLOTHING_STYLES, OCCASIONS, STYLE_FAMILIES, garmentById, garmentName } from '../data/catalog';
+import { EXPLORE_ITEMS, suggestionsFor } from '../data/explore';
 import { api } from '../services';
 import type { Board, ExploreItem } from '../services/types';
 import { useNav } from '../nav';
 import { emptyDraft, useDraft } from '../state/orderDraft';
 import { useCustomer, useSession } from '../state/session';
 import { GarmentArtFor } from '../ui/Silhouette';
-import { Button, Chip, Choice, ConfirmDialog, EmptyState, ErrorBanner, Note, Screen, Sheet, Spinner, inputClass, useToast } from '../ui/kit';
+import { Button, Chip, Choice, ConfirmDialog, EmptyState, ErrorBanner, Note, Screen, SectionTitle, Sheet, Spinner, inputClass, useToast } from '../ui/kit';
 
 const CATEGORIES = ['Lehengas', 'Wedding guest', 'Festive', 'Everyday kurtis', 'Blouses', 'Fusion', 'Office'];
 
@@ -29,13 +29,14 @@ export const ExploreImage: React.FC<{ item: ExploreItem; className?: string }> =
     </div>
   );
 
-export const ExploreCard: React.FC<{ item: ExploreItem; onOpen: () => void; onSave?: () => void; saved?: boolean }> = ({ item, onOpen, onSave, saved }) => (
+export const ExploreCard: React.FC<{ item: ExploreItem; onOpen: () => void; onSave?: () => void; saved?: boolean; reason?: string }> = ({ item, onOpen, onSave, saved, reason }) => (
   <div className="relative rounded-[18px] border border-black/10 overflow-hidden">
     <button onClick={onOpen} className="block w-full text-left" id={`explore-card-${item.id}`}>
       <ExploreImage item={item} className={item.image.kind === 'render' ? 'aspect-[3/5]' : 'aspect-[4/5]'} />
       <div className="p-2.5">
         <div className="text-[13.5px] font-semibold leading-tight">{item.title}</div>
         <div className="text-[11px] text-black/50 mt-0.5">{STYLE_FAMILIES.find((f) => f.id === item.family)?.label} · {OCCASIONS.find((o) => o.id === item.occasion)?.label}</div>
+        {reason && <div className="text-[11px] font-semibold text-[#174D33] mt-1">{reason}</div>}
       </div>
     </button>
     {onSave && (
@@ -82,6 +83,7 @@ const SaveSheet: React.FC<{ item: ExploreItem | null; boards: Board[]; onClose: 
 
 export const ExploreScreen: React.FC = () => {
   const nav = useNav();
+  const customer = useCustomer();
   const { errorMessage } = useSession();
   const [items, setItems] = useState<ExploreItem[] | null>(null);
   const [error, setError] = useState('');
@@ -108,6 +110,13 @@ export const ExploreScreen: React.FC = () => {
         (!term || [i.title, i.description, ...i.tags, garmentName(garmentById(i.garmentId))].join(' ').toLowerCase().includes(term)),
     );
   }, [items, q, family, occasion, cat]);
+
+  // with no search or filter on, start with looks that match the customer's styles and body type
+  const picks = useMemo(
+    () => (items && !q.trim() && !family && !occasion && !cat ? suggestionsFor(items, customer.fitProfile) : []),
+    [items, q, family, occasion, cat, customer.fitProfile],
+  );
+  const rest = shown.filter((i) => !picks.some((x) => x.item.id === i.id));
 
   return (
     <Screen title="Explore styles" onBack={nav.back}>
@@ -141,8 +150,27 @@ export const ExploreScreen: React.FC = () => {
       {error && <ErrorBanner message={error} onRetry={load} />}
       {!items && !error && <Spinner />}
       {items && shown.length === 0 && <EmptyState icon={<Search className="w-7 h-7" />} title="No matches" body="Try a different search or clear a filter." />}
+      {picks.length > 0 && (
+        <section id="explore-picks">
+          <SectionTitle>Picked for you</SectionTitle>
+          <div className="columns-2 gap-2.5">
+            {picks.map(({ item: i, style, body }) => (
+              <div key={i.id} className="break-inside-avoid mb-2.5">
+                <ExploreCard
+                  item={i}
+                  onOpen={() => nav.go({ name: 'explore-item', id: i.id })}
+                  onSave={() => setSaving(i)}
+                  saved={isSaved(i.id)}
+                  reason={style ? `Matches ${CLOTHING_STYLES.find((c) => c.id === style)?.label}` : body ? `Idea for ${BODY_TYPES.find((b) => b.id === customer.fitProfile.bodyType)?.label.toLowerCase()} shapes` : undefined}
+                />
+              </div>
+            ))}
+          </div>
+          <SectionTitle>More styles</SectionTitle>
+        </section>
+      )}
       <div className="columns-2 gap-2.5">
-        {shown.map((i) => (
+        {rest.map((i) => (
           <div key={i.id} className="break-inside-avoid mb-2.5">
             <ExploreCard item={i} onOpen={() => nav.go({ name: 'explore-item', id: i.id })} onSave={() => setSaving(i)} saved={isSaved(i.id)} />
           </div>

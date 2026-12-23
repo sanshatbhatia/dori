@@ -236,7 +236,7 @@ export const OrderStepScreen: React.FC<{ step: number }> = ({ step }) => {
               onClick={() => update({ family: f.id, ...(garment && garment.family !== f.id ? { garmentId: undefined, studio: undefined, method: undefined } : {}) })}
               title={f.label}
               description={f.description}
-              art={<GarmentArt silhouette={f.id === 'indian' ? 'lehenga' : f.id === 'western' ? 'dress' : 'gown'} className="w-10 h-12" />}
+              art={<GarmentArt silhouette={f.id === 'indian' ? 'saree' : f.id === 'western' ? 'jacket' : 'dhoti'} className="w-10 h-12" />}
             />
           ))}
         </div>

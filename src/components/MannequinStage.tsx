@@ -50,6 +50,7 @@ import {
   DUPATTA_OVER_ARM_R,
   PAINTED_SLEEVES,
   FLARED_REST_SLEEVE,
+  BELL_SLEEVE,
   ARM_UPPER_LEN,
   ARM_FORE_LEN,
   armAt,
@@ -72,6 +73,8 @@ import {
 import { GARMENTS } from '../data/garments';
 import { AvatarRenderer } from './AvatarRenderer';
 
+const BODY_X_BY_SIZE: Record<string, number> = { XS: 0.93, S: 0.965, M: 1, L: 1.045, XL: 1.09, XXL: 1.135 };
+
 interface MannequinStageProps {
   currentGarment: GarmentKey;
   selection: SelectionState;
@@ -88,6 +91,9 @@ interface MannequinStageProps {
   onSelectCategorySlot?: (slot: string) => void;
   /** The floating category rail covers the stage's left edge */
   railOnLeft?: boolean;
+  /** clothing size and height: the figure's proportions follow them */
+  size?: string;
+  heightCm?: number;
 }
 
 export const MannequinStage: React.FC<MannequinStageProps> = ({
@@ -105,7 +111,14 @@ export const MannequinStage: React.FC<MannequinStageProps> = ({
   loadingSlot,
   onSelectCategorySlot,
   railOnLeft = false,
+  size,
+  heightCm,
 }) => {
+  // a guide, not a measurement: width follows the clothing size and length the height, around the base of the neck
+  const bodyX = BODY_X_BY_SIZE[size || ''] ?? 1;
+  const bodyY = heightCm ? Math.min(1.05, Math.max(0.93, 1 + (heightCm - 163) * 0.0026)) : 1;
+  const figureT = `translate(230 146) scale(${bodyX} ${bodyY.toFixed(4)}) translate(-230 -146)`;
+  const headT = `translate(230 146) scale(${(1 / bodyX).toFixed(5)} ${(1 / bodyY).toFixed(5)}) translate(-230 -146)`;
   const [internalArmPose, setInternalArmPose] = useState<ArmPose>('resting');
   // the pose the customer picked (for the Rest / Stretch buttons)
   const chosenArmPose = propsArmPose ?? internalArmPose;
@@ -157,7 +170,7 @@ export const MannequinStage: React.FC<MannequinStageProps> = ({
   // The traced flared sleeve hangs from the outstretched arm; at rest the flare falls straight down
   // the hanging arm instead, opening out from mid upper arm to a wide elbow-length hem
   const flaredAtRest = !!armRestRad;
-  const sleeveSpec = (id: string) => (id === 'flared' && flaredAtRest ? FLARED_REST_SLEEVE : PAINTED_SLEEVES[id]);
+  const sleeveSpec = (id: string) => (id === 'flared' && flaredAtRest ? FLARED_REST_SLEEVE : id === 'bell' ? BELL_SLEEVE : PAINTED_SLEEVES[id]);
   // Painted artwork for the side being viewed
   const PV = viewMode === 'back' ? PAINTED_BACK : PAINTED;
 
@@ -269,9 +282,9 @@ export const MannequinStage: React.FC<MannequinStageProps> = ({
   // Flared elbow sleeve on the hanging arm (rest pose): fitted at the cap, opening into a bell that
   // swings out more on the outer side, with a rounded, softly waved hem. Also returns the fold lines,
   // the hem and the inside of the bell seen through the hem opening, for the detail layer.
-  const flaredRestL = () => {
-    const { len: L, ease } = FLARED_REST_SLEEVE;
-    const from = FLARED_REST_SLEEVE.flareFrom;
+  // The bell sleeve is the same shape, opening lower down the arm (both poses).
+  const flaredRestL = (cut = FLARED_REST_SLEEVE) => {
+    const { len: L, ease, flareFrom: from } = cut;
     const half = (sAt: number, side: 1 | -1) => {
       const a = armAtP(sAt);
       const f = Math.max(0, (sAt - from) / (L - from));
@@ -281,7 +294,7 @@ export const MannequinStage: React.FC<MannequinStageProps> = ({
       const a = armAtP(sAt);
       return [a.p[0] + a.n[0] * off + a.t[0] * drop, a.p[1] + a.n[1] * off + a.t[1] * drop];
     };
-    const steps = 14;
+    const steps = Math.round(L / 7);
     const edge = (side: 1 | -1) =>
       Array.from({ length: steps + 1 }, (_, i) => {
         const sAt = 14 + ((L - 14) * i) / steps;
@@ -307,10 +320,28 @@ export const MannequinStage: React.FC<MannequinStageProps> = ({
     return { poly, hem, inside, folds, stitch: Array.from({ length: 17 }, (_, i) => hemAt(1 - (2 * i) / 16, 3.2)) };
   };
 
+  // Cap sleeve: just covers the shoulder, its hem slanting up from the armpit across the top of the arm
+  const capSleeveL = () => {
+    const { len, ease } = PAINTED_SLEEVES.cap;
+    const at = (sAt: number, off: number) => {
+      const a = armAtP(sAt);
+      return [a.p[0] + a.n[0] * off * (a.w + ease), a.p[1] + a.n[1] * off * (a.w + ease)];
+    };
+    const outer = [0, 8, 16, len].map((v) => at(v, 1 + (v / len) * 0.12));
+    const pit = PAINTED_ARM_L.armpit;
+    const end = outer[outer.length - 1];
+    const hem = [end, at(len + 1, 0.55), at(len - 1, 0), at(len - 2, -0.5), pit];
+    const top = armAtP(0);
+    const cap = [top.p[0] + top.n[0] * (top.w + ease) - top.t[0] * 6, top.p[1] + top.n[1] * (top.w + ease) - top.t[1] * 6];
+    return { poly: [...hem.slice().reverse(), ...outer.slice(0, -1).reverse(), cap, PAINTED_ARM_L.tip], hem };
+  };
+
   // Stretch pose on the painted lehenga: sleeves are cut along the painted arm skeleton
   // (armpit, down the inner edge, across the hem, up the outer edge to the shoulder tip)
   const paintedSleeveL = (sId: string): number[][] | null => {
     if (sId === 'flared') return flaredAtRest ? flaredRestL().poly : flaredSleeveL;
+    if (sId === 'bell') return flaredRestL(BELL_SLEEVE).poly;
+    if (sId === 'cap') return capSleeveL().poly;
     const spec = sleeveSpec(sId);
     if (!spec) return null;
     const { len, ease, flare, puff } = spec;
@@ -983,11 +1014,11 @@ export const MannequinStage: React.FC<MannequinStageProps> = ({
       const [lastT, hw] = scaledProfile[scaledProfile.length - 1];
       const cornerY = top + lastT * hh;
       const centerY = top + hh + (lastT < 1 ? 0 : 8);
-      const hemSteps = bg === 'tiered' || bg === 'mermaid' ? 44 : 12;
+      const hemSteps = bg === 'tiered' || bg === 'mermaid' ? 44 : bg === 'circular' || bg === 'flared' ? 56 : 12;
       for (let i = 1; i < hemSteps; i++) {
         const f = i / hemSteps;
-        const wave = bg === 'tiered' ? Math.sin(f * Math.PI * 22) * 1.4 : bg === 'mermaid' ? Math.sin(f * Math.PI * 16) * 2.2 : 0;
-        hem.push([STAGE_CX + hw - 2 * hw * f, cornerY + Math.sin(f * Math.PI) * (centerY - cornerY) + wave]);
+        const wave = bg === 'tiered' ? Math.sin(f * Math.PI * 22) * 1.4 : bg === 'mermaid' ? Math.sin(f * Math.PI * 16) * 2.2 : bg === 'circular' ? Math.sin(f * Math.PI * 14) * 3.6 : bg === 'flared' ? Math.sin(f * Math.PI * 12) * 2.2 : 0;
+        hem.push([STAGE_CX + hw - 2 * hw * f, cornerY + Math.pow(Math.sin(f * Math.PI), lastT < 1 ? 0.75 : 1) * (centerY - cornerY) + wave]);
       }
     }
 
@@ -1689,7 +1720,7 @@ interface BlouseDetailsResult {
         }}
       >
         {/* Floor Shadow */}
-        <div className="absolute left-[50px] top-[764px] w-[360px] h-[36px] rounded-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(146,114,88,0.22),rgba(146,114,88,0)_72%)]" />
+        <div className="absolute left-[50px] w-[360px] h-[36px] rounded-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(146,114,88,0.22),rgba(146,114,88,0)_72%)]" style={{ top: `${146 + 618 * bodyY}px` }} />
 
         {/* Avatar Body Form (Torso, Hips & Human Legs) */}
         <div
@@ -1713,6 +1744,7 @@ interface BlouseDetailsResult {
               currentGarment === 'shirt'
                 ? poly(botPts('trouser', 'floor', 300))
                 : poly(botPts(botGeo, lenId, botTop)),
+            display: painted ? 'none' : undefined,
           }}
         />
 
@@ -1805,6 +1837,8 @@ interface BlouseDetailsResult {
           style={{
             background: topFill,
             clipPath: poly(topPts()),
+            // the painted figure draws its own blouse over this
+            display: painted ? 'none' : undefined,
           }}
         />
 
@@ -1864,7 +1898,7 @@ interface BlouseDetailsResult {
         )}
 
         {/* SVG Overlay for Textures, 2D Game Linework, and Fabric Borders */}
-        <svg className="absolute inset-0 pointer-events-none" width={STAGE_W} height={STAGE_H}>
+        <svg className="absolute inset-0 pointer-events-none overflow-visible" width={STAGE_W} height={STAGE_H} data-pad={bodyX > 1.02 || bodyY > 1.01 ? 34 : 0}>
           <defs>
             <radialGradient id="bust-highlight-l" cx="45%" cy="40%" r="55%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
@@ -2078,7 +2112,8 @@ interface BlouseDetailsResult {
                 d={`M 0 0 H ${STAGE_W} V ${STAGE_H} H 0 Z ${
                   armPose === 'stretched'
                     ? (() => {
-                        const s0 = ARM_UPPER_LEN - 6, s1 = ARM_UPPER_LEN + ARM_FORE_LEN + 60, n = 24;
+                        // at rest the painted forearm's own shape cuts the cloth (drape-off-resting-hands)
+                        const s0 = ARM_UPPER_LEN - 6, s1 = ARM_UPPER_LEN + (armRestRad ? 24 : ARM_FORE_LEN + 60), n = 24;
                         const side = (sd: 1 | -1) =>
                           Array.from({ length: n + 1 }, (_, i) => {
                             const a = armAtP(s0 + ((s1 - s0) * i) / n);
@@ -2112,6 +2147,8 @@ interface BlouseDetailsResult {
               </clipPath>
             )}
           </defs>
+          {/* the figure below the neck follows the customer's size and height; the head keeps its proportions */}
+          <g id="stage-figure" transform={figureT}>
 
           {/* The back of the both-shoulders cape, behind the figure: it shows (a second sheer layer)
               in the gaps between the arms and the body and behind the neck */}
@@ -2136,7 +2173,7 @@ interface BlouseDetailsResult {
             <path id="drape-neck-back" d="M 196 156 Q 230 138 264 156 L 262 172 L 198 172 Z" fill={fabTheme.drapeColor} opacity={fade} />
           )}
           {/* Avatar Rear Hair (Layer Behind Shoulders & Torso) */}
-          {!(painted && isBack) && <AvatarRenderer viewMode={viewMode} layer="rearHair" />}
+          {!(painted && isBack) && <g transform={headT}><AvatarRenderer viewMode={viewMode} layer="rearHair" /></g>}
 
           {/* Painted skin across the torso (shows at the neckline and midriff) */}
           {/* (stops at the skirt waistband so no skin peeks out beside it) */}
@@ -2170,7 +2207,7 @@ interface BlouseDetailsResult {
             )}
 
             {/* Avatar 2D Fashion Game Character Head, Face & Jewelry */}
-            {!(painted && isBack) && <AvatarRenderer viewMode={viewMode} layer={isBack ? 'backHead' : 'face'} paintedSkin={painted} />}
+            {!(painted && isBack) && <g transform={headT}><AvatarRenderer viewMode={viewMode} layer={isBack ? 'backHead' : 'face'} paintedSkin={painted} /></g>}
 
             {/* Clean 2D Stylized Mannequin Legs */}
             <g id="mannequin-legs" display={painted && (lenId === 'floor' || lenId === 'trail') ? 'none' : undefined}>
@@ -2270,7 +2307,7 @@ interface BlouseDetailsResult {
           <g id="skirt-linework">
             {/* Vertical Kali Panel Seams */}
             {(!painted || botGeo === 'panelled') && skirtFolds().map((fold, idx) => (
-              <g key={`skirt-fold-${idx}`}>
+              <g key={`skirt-fold-${idx}`} clipPath="url(#skirt-clip)">
                 {/* Dark ink line */}
                 <path
                   d={fold.d}
@@ -2536,7 +2573,7 @@ interface BlouseDetailsResult {
 
             {/* Lehenga Latkan, hooked onto the waistband: heavy is a three-tier cluster of silk tassels
                 on beaded strands, light a small cascade of gold filigree balls and crystal beads */}
-            {currentGarment === 'lehenga' && beltLatkan !== 'none' && !isBack && !(painted && drapeId === 'aroundBody') && (() => {
+            {currentGarment === 'lehenga' && beltLatkan !== 'none' && !isBack && !(painted && (drapeId === 'aroundBody' || topStyleId === 'peplum')) && (() => {
               const [ax, ay] = PAINTED_LATKAN_ANCHOR;
               const hook = (
                 <g>
@@ -2852,6 +2889,14 @@ interface BlouseDetailsResult {
             )}
           </g>
 
+          {/* Around body: the belt closes the wrap over the peplum, so its flare is tucked in at the waist */}
+          <clipPath id="blouse-under-wrap">
+            <rect x="0" y="0" width={STAGE_W} height="262" />
+            <rect x={STAGE_CX - 43 * fitK} y="261" width={86 * fitK} height="22" />
+            {sleevePts('l') && <path d={svgPath(sleevePts('l')!)} />}
+            {sleevePts('r') && <path d={svgPath(sleevePts('r')!)} />}
+          </clipPath>
+          <g clipPath={painted && topStyleId === 'peplum' && drapeId === 'aroundBody' ? 'url(#blouse-under-wrap)' : undefined}>
           {/* Peplum soft drop shadow on the skirt */}
           {topStyleId === 'peplum' && !isBack && (
             <path
@@ -3331,6 +3376,7 @@ interface BlouseDetailsResult {
               );
             })()}
           </g>
+          </g>
 
           {/* Sleeves Rendered On Top Layer (Seamlessly Unified with Blouse - No dividing yoke seam) */}
           {sleevePts('l') && sleevePts('r') && (
@@ -3400,8 +3446,8 @@ interface BlouseDetailsResult {
               )}
 
               {/* Flared sleeve at rest: the inside of the bell at the hem, soft folds and a stitched hem */}
-              {painted && flaredAtRest && sleeveId === 'flared' && (() => {
-                const f = flaredRestL();
+              {painted && ((flaredAtRest && sleeveId === 'flared') || sleeveId === 'bell') && (() => {
+                const f = flaredRestL(sleeveId === 'bell' ? BELL_SLEEVE : FLARED_REST_SLEEVE);
                 const bySide = (pts: number[][], side: 'l' | 'r') => (side === 'l' ? pts : mir(pts));
                 const curve = (pts: number[][]) => {
                   let d = `M ${pts[0][0]} ${pts[0][1]}`;
@@ -3514,7 +3560,7 @@ interface BlouseDetailsResult {
             // cuff band on painted stretch-pose sleeves
             const cuffBand = (() => {
               const spec = sleeveSpec(sleeveId);
-              if (!painted || armPose !== 'stretched' || !spec) return null;
+              if (!painted || armPose !== 'stretched' || !spec || sleeveId === 'bell' || sleeveId === 'cap') return null;
               const at = (sv: number, sd: 1 | -1) => {
                 const a = armAtP(sv);
                 const e = spec.ease + spec.flare * Math.pow(Math.max(0, (sv - (spec.flareFrom ?? spec.len * 0.6)) / Math.max(1, spec.len - (spec.flareFrom ?? spec.len * 0.6))), 1.3);
@@ -3530,7 +3576,12 @@ interface BlouseDetailsResult {
                     const h = flaredSleeveL.filter(([x, y]) => y >= 274 && x <= 146);
                     return [h, mir(h)];
                   })()
-                : null;
+                : painted && armPose === 'stretched' && (sleeveId === 'bell' || sleeveId === 'cap')
+                  ? (() => {
+                      const h = sleeveId === 'bell' ? flaredRestL(BELL_SLEEVE).hem : capSleeveL().hem;
+                      return [h, mir(h)];
+                    })()
+                  : null;
             return (
               <g id="jacket-set">
                 {/* Choli hem band: gold-bordered embroidery strip */}
@@ -3611,7 +3662,7 @@ interface BlouseDetailsResult {
             );
           })()}
 
-          <AvatarRenderer viewMode={viewMode} layer="frontHair" />
+          <g transform={headT}><AvatarRenderer viewMode={viewMode} layer="frontHair" /></g>
           {/* Halter front: braided cords from the casing ends up round the neck, behind the long hair */}
           {painted && neckId === 'halter' && !isBack && bodiceSleeveId === 'sleeveless' && (
             <g id="halter-cords">
@@ -3636,7 +3687,7 @@ interface BlouseDetailsResult {
             </g>
           )}
           {/* Painted back of the head and the long hair, over the blouse */}
-          {painted && isBack && paintedImage(PAINTED_BACK.head)}
+          {painted && isBack && <g transform={headT}>{paintedImage(PAINTED_BACK.head)}</g>}
           {/* Halter back: cords cross from the nape to the top of the lacing; the band laces up the
               centre and ties below the hem (cords stay behind the long hair) */}
           {painted && isBack && neckId === 'halter' && sleeveId === 'sleeveless' && topStyleId !== 'jacket' && (() => {
@@ -3733,6 +3784,16 @@ interface BlouseDetailsResult {
             </g>
           )}
 
+          {/* A peplum covers the waistband, so the latkan hangs from its waist seam, over the flare */}
+          {painted && topStyleId === 'peplum' && drapeId !== 'aroundBody' && beltLatkan !== 'none' && !isBack && (() => {
+            const [ax, ay] = [PAINTED_LATKAN_ANCHOR[0], 266];
+            return (
+              <g id="waist-latkan" data-size={beltLatkan}>
+                {beltLatkan === 'heavy' ? heavyLatkan(ax, ay + 2) : lightLatkan(ax, ay + 2)}
+                <circle cx={ax} cy={ay} r="2.1" fill="none" stroke="#c9a24e" strokeWidth="1.1" />
+              </g>
+            );
+          })()}
           {/* Dupatta / Drape Textures & 2D Game Linework */}
           {painted && drapeId === 'oneShoulder' && (
             <g id="drape-painted" opacity={fade} clipPath="url(#dupatta-off-arm-clip)">
@@ -3789,7 +3850,7 @@ interface BlouseDetailsResult {
             </g>
           )}
           {/* the long hair falls over the one-shoulder dupatta */}
-          {painted && drapeId === 'oneShoulder' && !isBack && <AvatarRenderer viewMode={viewMode} layer="frontHair" />}
+          {painted && drapeId === 'oneShoulder' && !isBack && <g transform={headT}><AvatarRenderer viewMode={viewMode} layer="frontHair" /></g>}
           {/* Drapes styled after the references: sheer net with soft folds, a gold zari border with
               woven motifs, scattered butis and small tassels at the hem corners */}
           {painted && DRAPES[drapeId] && (() => {
@@ -3826,7 +3887,30 @@ interface BlouseDetailsResult {
             };
             return (
               <g id="drape-styled" opacity={fade}>
-                <g clipPath={isBack || capeOnFigure ? undefined : 'url(#drape-off-forearms-clip)'}>
+                {!!armRestRad && !isBack && !capeOnFigure && (
+                  <>
+                    <filter id="arm-to-black" colorInterpolationFilters="sRGB">
+                      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+                    </filter>
+                    <mask id="drape-off-resting-hands" maskUnits="userSpaceOnUse" x="0" y="0" width={STAGE_W} height={STAGE_H}>
+                      <rect width={STAGE_W} height={STAGE_H} fill="#fff" />
+                      {([1, -1] as const).map((sd) => (
+                        <g
+                          key={sd}
+                          transform={`rotate(${((-sd * armRestRad * 180) / Math.PI).toFixed(2)} ${sd === 1 ? PAINTED_ARM_L.shoulder[0] : STAGE_W - PAINTED_ARM_L.shoulder[0]} ${PAINTED_ARM_L.shoulder[1]})`}
+                        >
+                          <g clipPath={sd === 1 ? 'url(#stage-left-half)' : 'url(#stage-right-half)'} filter="url(#arm-to-black)">
+                            <g mask="url(#painted-forearm-mask)">{paintedImage(PAINTED.armsStretch)}</g>
+                          </g>
+                        </g>
+                      ))}
+                    </mask>
+                  </>
+                )}
+                <g
+                  clipPath={isBack || capeOnFigure ? undefined : 'url(#drape-off-forearms-clip)'}
+                  mask={!!armRestRad && !isBack && !capeOnFigure ? 'url(#drape-off-resting-hands)' : undefined}
+                >
                 {capeOnFigure && (
                   // soft shadow the lapel edge casts on the blouse and skirt beside it
                   <g filter="url(#drape-fold-blur)" fill="none" strokeLinecap="round">
@@ -3939,7 +4023,7 @@ interface BlouseDetailsResult {
                   return <g id="waist-latkan" data-size={beltLatkan}>{beltLatkan === 'heavy' ? heavyLatkan(ax, ay + 2) : lightLatkan(ax, ay + 2)}</g>;
                 })()}
                 {/* the long hair falls over the dupatta */}
-                {isBack ? paintedImage(PAINTED_BACK.head) : <AvatarRenderer viewMode={viewMode} layer="frontHair" />}
+                {isBack ? <g transform={headT}>{paintedImage(PAINTED_BACK.head)}</g> : <g transform={headT}><AvatarRenderer viewMode={viewMode} layer="frontHair" /></g>}
               </g>
             );
           })()}
@@ -3994,6 +4078,7 @@ interface BlouseDetailsResult {
               />
             </g>
           ))}
+          </g>
         </svg>
 
         {/* Back View Seams & Closures (a corset laces up instead) */}

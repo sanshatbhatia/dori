@@ -17,6 +17,14 @@ const crop = (y = 22) => (
   <path {...S} d={`M38 ${y} Q50 ${y + 9} 62 ${y} L72 ${y + 4} L80 ${y + 15} L72 ${y + 19} L68 ${y + 13} L67 ${y + 28} Q50 ${y + 31} 33 ${y + 28} L32 ${y + 13} L28 ${y + 19} L20 ${y + 15} L28 ${y + 4} Z`} />
 );
 
+// the kurta of a suit, to the given hem; `flare` widens the hem
+const kurta = (hem: number, flare = 0) => (
+  <>
+    <path {...S} fill="#eef3f0" d={`M39 8 Q50 17 61 8 L71 13 L82 38 L75 41 L67 24 L66 40 L${67 + flare} ${hem} L${33 - flare} ${hem} L34 40 L33 24 L25 41 L18 38 L29 13 Z`} />
+    <path {...L} d="M50 13 L50 30" />
+  </>
+);
+
 const ART: Record<Sil, React.ReactNode> = {
   blouse: (
     <>
@@ -42,11 +50,26 @@ const ART: Record<Sil, React.ReactNode> = {
       <path {...L} d="M36 46 Q50 50 64 46 M44 50 L34 112 M56 50 L66 112 M50 50 L50 114" />
     </>
   ),
-  suit: (
+  palazzo: (
     <>
-      <path {...S} d="M38 12 Q50 20 62 12 L72 17 L82 40 L75 43 L67 27 L67 76 L33 76 L33 27 L25 43 L18 40 L28 17 Z" />
-      <path {...S} d="M36 76 L34 114 L46 114 L50 82 L54 114 L66 114 L64 76" />
-      <path {...L} d="M50 16 L50 36" />
+      <path {...S} d="M35 62 L65 62 Q74 90 80 115 L53 115 L50 78 L47 115 L20 115 Q26 90 35 62 Z" />
+      <path {...L} d="M40 72 L31 114 M45 74 L40 114 M60 72 L69 114 M55 74 L60 114" />
+      {kurta(66)}
+    </>
+  ),
+  salwar: (
+    <>
+      <path {...S} d="M33 74 L67 74 Q80 90 66 110 L67 116 L55 116 L55 110 Q53 96 50 88 Q47 96 45 110 L45 116 L33 116 L34 110 Q20 90 33 74 Z" />
+      <path {...L} d="M34 110 L45 110 M55 110 L66 110 M36 88 Q42 98 41 108 M64 88 Q58 98 59 108 M31 90 Q36 100 37 109 M69 90 Q64 100 63 109" />
+      {kurta(84, 5)}
+    </>
+  ),
+  pantsuit: (
+    <>
+      <path {...S} d="M37 88 L35 116 L46 116 L50 92 L54 116 L65 116 L63 88 Z" />
+      <path {...L} d="M41 98 L40.5 116 M59 98 L59.5 116" />
+      {kurta(98)}
+      <path {...L} d="M34 82 L36 98 M66 82 L64 98" />
     </>
   ),
   saree: (

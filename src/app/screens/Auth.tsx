@@ -12,7 +12,7 @@ import { api } from '../services';
 import { ApiError, type OtpChallenge } from '../services/api';
 import { phoneProblem } from '../services/devBackend';
 import { useSession } from '../state/session';
-import { Button, DemoTag, ErrorBanner, Field, Input, Note, Screen, formatPhone } from '../ui/kit';
+import { Button, DemoTag, ErrorBanner, Field, Input, Note, Screen, Sheet, formatPhone } from '../ui/kit';
 
 type Step = 'welcome' | 'phone' | 'otp' | 'details';
 
@@ -28,6 +28,7 @@ export const AuthFlow: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [challenge, setChallenge] = useState<OtpChallenge | null>(null);
   const [signupToken, setSignupToken] = useState('');
+  const [legal, setLegal] = useState<'' | 'terms' | 'privacy'>('');
 
   if (step === 'welcome') {
     return (
@@ -48,8 +49,29 @@ export const AuthFlow: React.FC = () => {
           Continue with phone number
         </Button>
         <p className="text-center text-[11.5px] text-black/45 mt-4 leading-relaxed">
-          New or returning — we’ll recognise your number. By continuing you agree to our Terms and Privacy Policy.
+          New or returning — we’ll recognise your number. By continuing you agree to our{' '}
+          <button id="open-terms" className="underline underline-offset-2 font-semibold text-[#174D33]" onClick={() => setLegal('terms')}>Terms</button> and{' '}
+          <button id="open-privacy" className="underline underline-offset-2 font-semibold text-[#174D33]" onClick={() => setLegal('privacy')}>Privacy Policy</button>.
         </p>
+        <Sheet open={!!legal} onClose={() => setLegal('')} title={legal === 'privacy' ? 'Privacy' : 'Terms'}>
+          <div className="text-[13.5px] text-black/70 leading-relaxed space-y-3 pb-2">
+            {(legal === 'privacy'
+              ? [
+                  'This is a test version of Dori. Everything you enter, including your number, sizes, address and photos, is kept in this browser on this device. It isn’t sent to Dori or anyone else.',
+                  'No SMS, email or payment is sent or taken.',
+                  'To remove everything, clear this site’s data in your browser.',
+                  'The full privacy policy will be published before Dori opens to customers.',
+                ]
+              : [
+                  'This is a test version of Dori, made to show how the app will work.',
+                  'Orders, stylists, consultations and tracking are examples. Nothing you place here is made or delivered, and nothing is charged.',
+                  'The full terms will be published before Dori opens to customers.',
+                ]
+            ).map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+          </div>
+        </Sheet>
       </div>
     );
   }

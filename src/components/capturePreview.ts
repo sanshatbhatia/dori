@@ -33,7 +33,10 @@ export async function capturePreview(
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-  clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  // larger or taller figures reach past the stage: draw a margin round it
+  const pad = Number(svg.dataset.pad) || 0;
+  clone.setAttribute('viewBox', `${-pad} 0 ${w + pad * 2} ${h}`);
+  clone.setAttribute('width', String(w + pad * 2));
   clone.removeAttribute('class');
 
   // an SVG drawn as an image can't load external files, so embed every painted asset
@@ -54,7 +57,7 @@ export async function capturePreview(
       i.src = src;
     });
     // crop to the figure (head to hem) and keep the stage's portrait framing
-    const crop = cropRect || { x: 20, y: 20, w: w - 40, h: Math.min(h, 790) - 20 };
+    const crop = cropRect || { x: 20, y: 20, w: w + pad * 2 - 40, h: Math.min(h, pad ? 818 : 790) - 20 };
     const canvas = document.createElement('canvas');
     canvas.width = outW;
     canvas.height = Math.round((outW * crop.h) / crop.w);

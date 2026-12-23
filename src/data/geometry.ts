@@ -505,11 +505,11 @@ export const SLV: Record<string, { L: number; w: [number, number, number] } | nu
 
 export const BOT: Record<string, { profile: [number, number][]; scallop?: boolean }> = {
   pleated: { profile: [[0, 40.5], [0.015, 40.7], [0.03, 41], [0.036, 43], [0.045, 47.5], [0.055, 51.5], [0.069, 54.6], [0.083, 58.1], [0.1, 62.4], [0.134, 70.3], [0.169, 77.3], [0.203, 84.2], [0.302, 104.6], [0.389, 120.6], [0.473, 138.6], [0.56, 156.6], [0.644, 173.6], [0.731, 190.6], [0.817, 208.6], [0.886, 221.6]] },
-  aline: { profile: [[0, 40], [0.028, 43.2], [0.12, 78], [0.24, 98], [0.5, 138], [0.75, 172], [1, 204]] },
-  circular: { profile: [[0, 40], [0.028, 43.2], [0.12, 84], [0.24, 114], [0.45, 162], [0.7, 202], [1, 230]] },
-  panelled: { profile: [[0, 40], [0.028, 43.2], [0.12, 80], [0.24, 102], [0.5, 146], [0.75, 186], [1, 216]], scallop: true },
-  flared: { profile: [[0, 40], [0.028, 43.2], [0.12, 78], [0.24, 96], [0.48, 126], [0.72, 176], [1, 222]] },
-  straight: { profile: [[0, 40], [0.028, 43.2], [0.12, 72], [0.24, 82], [0.45, 88], [0.75, 94], [1, 102]] },
+  aline: { profile: [[0, 40], [0.028, 43.2], [0.06, 55], [0.12, 70], [0.24, 94], [0.5, 137], [0.75, 174], [0.945, 200]] },
+  circular: { profile: [[0, 40], [0.028, 43.2], [0.06, 58], [0.12, 78], [0.24, 111], [0.45, 158], [0.7, 201], [0.9, 228]] },
+  panelled: { profile: [[0, 40], [0.028, 43.2], [0.06, 55], [0.12, 71], [0.24, 98], [0.5, 146], [0.75, 186], [1, 216]], scallop: true },
+  flared: { profile: [[0, 40], [0.028, 43.2], [0.06, 54], [0.12, 68], [0.24, 87], [0.48, 124], [0.72, 175], [0.92, 217]] },
+  straight: { profile: [[0, 40], [0.028, 43.2], [0.06, 50], [0.12, 59], [0.2, 67], [0.3, 73], [0.5, 80], [0.75, 86], [0.975, 91]] },
   // three gathered tiers, each a little deeper and fuller than the one above (seams at 0.29 and 0.62)
   tiered: { profile: [[0, 40], [0.028, 43.2], [0.08, 52], [0.29, 77], [0.296, 82], [0.45, 98], [0.62, 117], [0.626, 123], [0.8, 150], [1, 184]] },
   // fitted through the hips and thighs to the knee, then flaring out into a wide hem
@@ -904,8 +904,8 @@ export function armAt(s: number) {
 // Sleeve cut along the painted arm: length from the shoulder joint, ease over the arm,
 // flare toward the hem (from flareFrom), and puff volume over the middle
 export const PAINTED_SLEEVES: Record<string, { len: number; ease: number; flare: number; flareFrom?: number; puff: number }> = {
-  cap: { len: 30, ease: 4, flare: 3, puff: 0 },
-  short: { len: 52, ease: 3.5, flare: 2, puff: 0 },
+  cap: { len: 24, ease: 4, flare: 3, puff: 0 },
+  short: { len: 58, ease: 3.5, flare: 2, puff: 0 },
   puff: { len: 56, ease: 3, flare: 0, puff: 9 },
   elbow: { len: 98, ease: 3, flare: 2, puff: 0 },
   threequarter: { len: 146, ease: 2.5, flare: 1, puff: 0 },
@@ -915,6 +915,8 @@ export const PAINTED_SLEEVES: Record<string, { len: number; ease: number; flare:
 
 /** Flared elbow sleeve on the hanging (rest pose) arm: fitted at the cap, flaring out to the elbow */
 export const FLARED_REST_SLEEVE = { len: 100, ease: 3, flare: 24, flareFrom: 28, puff: 0 };
+/** Bell sleeve: fitted past the elbow, then opening into a soft bell over the wrist */
+export const BELL_SLEEVE = { len: 166, ease: 3, flare: 24, flareFrom: 84, puff: 0 };
 
 // Open-front jacket worn over the choli (left front panel; the right one is its mirror).
 // Neck point, down the front opening to the hem, across to the side, up to the armpit,

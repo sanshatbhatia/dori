@@ -23,7 +23,7 @@ export const StudioScreen: React.FC = () => {
 
   const chips = [
     garmentName(g),
-    draft.size && draft.size !== 'unsure' ? `Size ${draft.size}` : 'Size: stylist to confirm',
+    draft.size && draft.size !== 'unsure' ? `Size ${draft.size}` : 'Size to confirm',
     OCCASIONS.find((o) => o.id === draft.occasion)?.label,
     draft.fabricType && `${FABRIC_TYPES.find((f) => f.id === draft.fabricType)?.label.split(' ')[0]} · ${draft.fabricLength || '?'} ${draft.fabricUnit}`,
     customer.fitProfile.heightCm ? `${customer.fitProfile.heightCm} cm` : undefined,
@@ -33,7 +33,7 @@ export const StudioScreen: React.FC = () => {
     <DesignStudio
       initial={draft.studio ? { selection: draft.studio.selection, beltLatkan: draft.studio.beltLatkan } : undefined}
       initialNotes={draft.studioNotes}
-      context={{ title: g ? g.label : 'Design Studio', size: draft.size && draft.size !== 'unsure' ? draft.size : undefined, chips }}
+      context={{ title: g ? g.label : 'Design Studio', size: draft.size && draft.size !== 'unsure' ? draft.size : undefined, heightCm: customer.fitProfile.heightCm, chips }}
       doneLabel="Done"
       onExit={async (action, r) => {
         if (action === 'back') {

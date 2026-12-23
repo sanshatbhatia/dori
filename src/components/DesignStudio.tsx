@@ -46,7 +46,7 @@ export interface DesignStudioProps {
   initial?: { selection: SelectionState; beltLatkan: BeltLatkanMode };
   initialNotes?: string;
   /** order context shown in the Studio: garment, size, occasion, fabric… */
-  context?: { title: string; size?: string; chips: string[] };
+  context?: { title: string; size?: string; heightCm?: number; chips: string[] };
   /** leave the Studio: 'back' discards unsaved changes (after confirmation), 'save' keeps a draft, 'done' returns to the order */
   onExit?: (action: 'back' | 'save' | 'done', result: StudioResult) => void | Promise<string | void>;
   doneLabel?: string;
@@ -345,7 +345,7 @@ export function DesignStudio({ initial, initialNotes = '', context, onExit, done
         onOpenHint={handleBack}
         size={context?.size}
         title={context?.title}
-        subtitle={context?.chips.slice(1).join(' · ')}
+        subtitle={context && [context.chips[1], context.heightCm && `${context.heightCm} cm`].filter(Boolean).join(' · ')}
         action={
           onExit && (
             <button
@@ -376,6 +376,8 @@ export function DesignStudio({ initial, initialNotes = '', context, onExit, done
           onSetLatkanBoxOrientation={setLatkanBoxOrientation}
           loadingSlot={loadingSlot}
           railOnLeft={railMode === 'circles'}
+          size={context?.size}
+          heightCm={context?.heightCm}
           onSelectCategorySlot={(slot) => {
             const idx = categories.findIndex((c) => c.slot === slot);
             if (idx >= 0 && !unavailableCategoryIds.includes(categories[idx].id)) {

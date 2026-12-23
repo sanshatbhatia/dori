@@ -296,7 +296,7 @@ export const ErrorBanner: React.FC<{ message: string; onRetry?: () => void }> = 
 );
 
 export const Note: React.FC<{ children: React.ReactNode; icon?: React.ReactNode }> = ({ children, icon }) => (
-  <div className="flex gap-2.5 p-3.5 rounded-2xl bg-[#174D33]/[0.05] text-[12.5px] leading-relaxed text-black/75 mb-4">
+  <div className="flex gap-2.5 p-3.5 rounded-2xl bg-[#174D33]/[0.05] text-[12.5px] leading-relaxed text-black/75 mb-4 [&:not(:first-child)]:mt-4">
     {icon && <span className="flex-none text-[#174D33] mt-0.5">{icon}</span>}
     <div>{children}</div>
   </div>
@@ -391,7 +391,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {msg && (
         <div
           role="status"
-          className="absolute bottom-24 left-1/2 z-[80] max-w-[86%] px-4 py-2.5 rounded-full bg-black text-white text-[13px] font-sans font-medium shadow-lg animate-toast text-center"
+          className="absolute bottom-24 inset-x-0 mx-auto w-fit z-[80] max-w-[86%] px-4 py-2.5 rounded-full bg-black text-white text-[13px] font-sans font-medium shadow-lg animate-toast text-center"
         >
           {msg}
         </div>

@@ -36,7 +36,7 @@ export const HeightPicker: React.FC<{ profile: FitProfile; onChange: (p: Partial
     onChange({ heightCm: f ? Math.round((Number(f) * 12 + Number(i)) * 2.54) || undefined : undefined });
   };
   return (
-    <Field label="Height" error={error} hint="Your stylist uses this to plan lengths.">
+    <Field label="Height" error={error} hint="Shapes your mannequin in the Studio. Your stylist confirms exact lengths.">
       <div className="flex gap-2 mb-2">
         <Chip selected={unit === 'cm'} onClick={() => onChange({ heightUnit: 'cm' })}>
           Centimetres

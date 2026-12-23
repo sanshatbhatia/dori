@@ -40,7 +40,9 @@ export const STYLE_FAMILIES: { id: StyleFamily; label: string; description: stri
 
 export type Silhouette =
   | 'saree'
-  | 'suit'
+  | 'palazzo'
+  | 'salwar'
+  | 'pantsuit'
   | 'anarkali'
   | 'kurti'
   | 'blouse'
@@ -73,12 +75,12 @@ export interface GarmentDef {
 export const GARMENT_CATALOGUE: GarmentDef[] = [
   // Indian
   { id: 'rtw_saree', label: 'Ready-to-wear saree', family: 'indian', silhouette: 'saree', sizeKey: 'blouse' },
-  { id: 'palazzo_lined', label: 'Palazzo suit', lining: 'lined', family: 'indian', silhouette: 'suit', sizeKey: 'kurti' },
-  { id: 'palazzo_unlined', label: 'Palazzo suit', lining: 'unlined', family: 'indian', silhouette: 'suit', sizeKey: 'kurti' },
-  { id: 'salwar_lined', label: 'Salwar suit', lining: 'lined', family: 'indian', silhouette: 'suit', sizeKey: 'kurti' },
-  { id: 'salwar_unlined', label: 'Salwar suit', lining: 'unlined', family: 'indian', silhouette: 'suit', sizeKey: 'kurti' },
-  { id: 'pantsuit_lined', label: 'Pant suit', lining: 'lined', family: 'indian', silhouette: 'suit', sizeKey: 'kurti' },
-  { id: 'pantsuit_unlined', label: 'Pant suit', lining: 'unlined', family: 'indian', silhouette: 'suit', sizeKey: 'kurti' },
+  { id: 'palazzo_lined', label: 'Palazzo suit', lining: 'lined', family: 'indian', silhouette: 'palazzo', sizeKey: 'kurti' },
+  { id: 'palazzo_unlined', label: 'Palazzo suit', lining: 'unlined', family: 'indian', silhouette: 'palazzo', sizeKey: 'kurti' },
+  { id: 'salwar_lined', label: 'Salwar suit', lining: 'lined', family: 'indian', silhouette: 'salwar', sizeKey: 'kurti' },
+  { id: 'salwar_unlined', label: 'Salwar suit', lining: 'unlined', family: 'indian', silhouette: 'salwar', sizeKey: 'kurti' },
+  { id: 'pantsuit_lined', label: 'Pant suit', lining: 'lined', family: 'indian', silhouette: 'pantsuit', sizeKey: 'kurti' },
+  { id: 'pantsuit_unlined', label: 'Pant suit', lining: 'unlined', family: 'indian', silhouette: 'pantsuit', sizeKey: 'kurti' },
   { id: 'anarkali_suit', label: 'Anarkali suit', family: 'indian', silhouette: 'anarkali', sizeKey: 'kurti' },
   { id: 'angrakha_suit', label: 'Angrakha suit', family: 'indian', silhouette: 'anarkali', sizeKey: 'kurti' },
   { id: 'simple_kurti', label: 'Simple kurti', family: 'indian', silhouette: 'kurti', sizeKey: 'kurti' },
