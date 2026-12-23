@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {model} from './model';
 
 // The marketing site is its own build, so the app's build and deploy stay as they are.
 // It uses the app's real mannequin; relative paths let it be hosted in any folder.
@@ -10,6 +11,7 @@ export default defineConfig({
   publicDir: path.resolve(__dirname, '../public'),
   plugins: [
     react(),
+    model(),
     {
       name: 'relative-studio-assets',
       enforce: 'pre',
