@@ -12,6 +12,18 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => ((x = clamp(x)), x * x * (3 - 2 * x));
 
+/* ---------- phone menu ---------- */
+const menu = $('#menu');
+const openMenu = (on: boolean) => menu.setAttribute('aria-expanded', String(on));
+menu.addEventListener('click', () => openMenu(menu.getAttribute('aria-expanded') !== 'true'));
+$('#nav').addEventListener('click', () => openMenu(false));
+addEventListener('click', (e) => !(e.target as Element).closest('header') && openMenu(false));
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || menu.getAttribute('aria-expanded') !== 'true') return;
+  openMenu(false);
+  menu.focus();
+});
+
 /* ---------- the outfit: five cords, one per part ---------- */
 const CATS = GARMENTS.lehenga.cats;
 // x and length for desktop, then for phones

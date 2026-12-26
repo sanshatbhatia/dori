@@ -14,7 +14,8 @@
 <body>
 <header>
   <a class="brand" href="#top"><img src="./media/logo.png" alt="" width="34" height="42">Dori</a>
-  <nav><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#film">Film</a><a href="#investors">Investors</a></nav>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav"><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#film">Film</a><a href="#investors">Investors</a><a class="more" href="#ask">Good to know</a></nav>
 </header>
 <main>
   <svg id="thread" aria-hidden="true"><path/></svg>
@@ -23,6 +24,7 @@
     <div class="say">
       <h1>The whole boutique, at your doorstep.</h1>
       <p>Design your outfit here. We come home, measure you, collect your fabric, stitch it and bring it back.</p>
+      <p class="soon">Launching soon in Faridabad and Gurugram. Orders are not open yet.</p>
       <div class="acts"><a class="btn" href="#how">See how it works</a><a class="txt" href="https://dori-zeta.vercel.app">Open the app prototype</a></div>
     </div>
     <div class="stage">
@@ -48,7 +50,7 @@
 
   <div id="how">
     <section class="step night">
-      <div class="art"><div class="phone"><img src="./media/app-studio.webp" alt="The Dori app's Design Studio with a lehenga on the mannequin" loading="lazy"></div></div>
+      <div class="art"><div class="phone"><img src="./media/app-studio.webp" alt="The Dori app's Design Studio with a lehenga on the mannequin" width="603" height="1308" loading="lazy"></div></div>
       <div class="copy"><h2>Design it in the app</h2><p>Choose the neckline, sleeves, skirt, drape and back. The outfit changes as you tap, on a figure that follows your size and height.</p></div>
     </section>
 
@@ -85,7 +87,7 @@
 
   <section id="film" class="film">
     <h2>One minute, from your door and back</h2>
-    <video controls playsinline preload="metadata" poster="./media/film-poster.jpg" src="./media/dori-film.mp4"></video>
+    <video controls playsinline preload="metadata" poster="./media/film-poster.jpg" src="./media/dori-film.mp4"><track kind="captions" srclang="en" label="English" src="./media/dori-film.vtt" default></video>
   </section>
 
   <section class="women">
@@ -101,7 +103,7 @@
     <dl class="nums">
       <div><dt>$95.7B</dt><dd>India’s apparel market in 2025<small>CMAI, 1Lattice, Mint</small></dd></div>
       <div><dt>About 12M</dt><dd>custom tailors across India<small>Data For India, 2024</small></dd></div>
-      <div><dt>About 99%</dt><dd>work informally, without digital orders or quality checks<small>PLFS, Data For India</small></dd></div>
+      <div><dt>About 99%</dt><dd>work in the informal sector<small>PLFS, Data For India</small></dd></div>
     </dl>
     <p class="note">These describe the whole industry, not the part Dori can reach. In our first survey, in Delhi NCR, 12 of 23 people said they would try Dori and 10 said maybe.</p>
     <div class="who">
@@ -112,7 +114,7 @@
     <p class="mail">investors@dori.in <small>This inbox opens at launch.</small></p>
   </section>
 
-  <section class="ask">
+  <section id="ask" class="ask">
     <h2>Good to know</h2>
     <div>
       <details open><summary>Can I order today?</summary><p>Not yet. Dori is getting ready to launch, starting with Faridabad and Gurugram. You can try the design prototype now.</p></details>
